@@ -1,0 +1,202 @@
+# Книги корпуса первоисточников пособия.
+#
+# key     — короткий ключ: им пользуются поле `books` в topics.yml и
+#           скрипт поиска scripts/sources.py;
+# cite    — полная библиографическая ссылка для раздела «Литература»;
+# corpus  — каталоги/файлы распознанного текста в sources/ (локально, в
+#           репозиторий не входят: авторские права);
+# verify  — true, если выходные данные не сверены с титульным листом:
+#           перед цитированием проверить и снять флаг.
+#
+# Ссылаться в статьях можно и на работы вне корпуса — при условии, что их
+# существование и выходные данные проверены (см. scripts/daily/prompt.md).
+
+books:
+
+# --- Химия и физика полимеров ----------------------------------------------
+
+- key: dogadkin
+  cite: "Догадкин Б. А., Донцов А. А., Шершнев В. А. Химия эластомеров. 2-е изд., перераб. и доп. — М.: Химия, 1981. — 376 с."
+  corpus: [vlm/1dogadkin-b-a-dontsov-a-a-shershnev-v-a-khimiya-elastomerov]
+
+- key: tager
+  cite: "Тагер А. А. Физико-химия полимеров / Под ред. А. А. Аскадского. 4-е изд., перераб. и доп. — М.: Научный мир, 2007. — 576 с."
+  corpus: [vlm/fiziko-khimia-polimerov-a-a-tager]
+
+- key: kuleznev
+  cite: "Кулезнев В. Н., Шершнев В. А. Химия и физика полимеров. 2-е изд., перераб. и доп. — М.: КолосС, 2007. — 367 с."
+  corpus: [vlm/kuleznyov-v-n-shershnev-v-a-khimia-i-fizika-polimerov-2007]
+
+- key: kuzminsky
+  cite: "Кузьминский А. С., Кавун С. М., Кирпичев В. П. Физико-химические основы получения, переработки и применения эластомеров. — М.: Химия, 1976. — 368 с."
+  corpus: [vlm/kuzminskiy-a-s-kavun-s-m-kirpichev-v-p-fiziko-himicheskie-os]
+  verify: true
+
+- key: tugov
+  cite: "Тугов И. И., Кострыкина Г. И. Химия и физика полимеров. — М.: Химия, 1989. — 432 с."
+  corpus: [vlm/tugov]
+
+- key: shur
+  cite: "Шур А. М. Высокомолекулярные соединения. 3-е изд., перераб. и доп. — М.: Высшая школа, 1981. — 656 с."
+  corpus: [vlm/shur]
+
+- key: bartenev
+  cite: "Бартенев Г. М., Френкель С. Я. Физика полимеров / Под ред. А. М. Ельяшевича. — Л.: Химия, 1990. — 432 с."
+  corpus: [vlm/bartenev-frenkel]
+
+- key: askadsky
+  cite: "Аскадский А. А., Кондращенко В. И. Компьютерное материаловедение полимеров. Т. 1. Атомно-молекулярный уровень. — М.: Научный мир, 1999. — 544 с."
+  corpus: [vlm/askadskiy]
+
+- key: grosberg
+  cite: "Гросберг А. Ю., Хохлов А. Р. Статистическая физика макромолекул. — М.: Наука, 1989. — 344 с."
+  corpus: [text/grosberg-au-hohlov-ar-statisticheskaja-fizika-makromolekul-1.md]
+
+- key: zuev
+  cite: "Зуев В. В., Успенская М. В., Олехнович А. О. Физика и химия полимеров: учеб. пособие. — СПб.: СПбГУ ИТМО, 2010. — 45 с."
+  corpus: [text/himiya-i-fizika-polimerov-zuev.md]
+  verify: true
+
+- key: ferry
+  cite: "Ferry J. D. Viscoelastic Properties of Polymers. 3rd ed. — New York: Wiley, 1980. — 641 p."
+  corpus: [vlm/viscoelastic-properties-of-polymers-ferry]
+
+- key: doi-edwards
+  cite: "Doi M., Edwards S. F. The Theory of Polymer Dynamics. — Oxford: Clarendon Press, 1986 (paperback 1988). — 391 p."
+  corpus: [text/doi-m-edwards-s-f-the-theory-of-polymer-dynamics-oxford-1994.md]
+
+- key: doi
+  cite: "Doi M. Introduction to Polymer Physics. — Oxford: Clarendon Press, 1996. — 120 p."
+  corpus: [text/doi-m-introduction-to-polymer-physics-oxford-1996-isbn-01985.md]
+
+- key: degennes
+  cite: "de Gennes P.-G. Introduction to Polymer Dynamics. — Cambridge: Cambridge University Press, 1990. — 59 p."
+  corpus: [text/de-gennes-p-g-introduction-to-polymer-dynamics-cambridge-199.md]
+
+# --- Эластомеры, резина ----------------------------------------------------
+
+- key: mark
+  cite: "Каучук и резина. Наука и технология: монография / Под ред. Дж. Марка, Б. Эрмана, Ф. Эйрича; пер. с англ. под ред. А. А. Берлина, Ю. Л. Морозова. — Долгопрудный: Интеллект, 2011. — 768 с."
+  corpus: [vlm/mark-kauchuk-i-rezina]
+
+- key: dik
+  cite: "Технология резины: рецептуростроение и испытания / Под ред. Дж. С. Дика; пер. с англ. под ред. В. А. Шершнева. — СПб.: Научные основы и технологии, 2010. — 620 с."
+  corpus: [vlm/dik, books/dik]
+
+- key: spr
+  cite: "Справочник резинщика. Материалы резинового производства. — М.: Химия, 1971. — 608 с."
+  corpus: [vlm/spr, books/spravochnik]
+  verify: true
+
+- key: bsr1
+  cite: "Большой справочник резинщика. Ч. 1. Каучуки и ингредиенты / Под ред. С. В. Резниченко, Ю. Л. Морозова. — М.: Техинформ, 2012. — 744 с."
+  corpus: [text/bolshoy-spravochnik-rezinschika-tom-1-kauchuki-i-ingredienty.md]
+  verify: true
+
+- key: bsr2
+  cite: "Большой справочник резинщика. Ч. 2. Резины и резинотехнические изделия / Под ред. С. В. Резниченко, Ю. Л. Морозова. — М.: Техинформ, 2012. — 648 с."
+  corpus: [text/bolshoy-spravochnik-rezinschika-tom-2-reziny-i-rezinotekhnic.md]
+  verify: true
+
+- key: svoystva
+  cite: "Федюкин Д. Л., Махлис Ф. А. Технические и технологические свойства резин. — М.: Химия, 1985. — 240 с."
+  corpus: [vlm/svoystva, books/svoystva]
+
+- key: primenenie
+  cite: "Применение резиновых технических изделий в народном хозяйстве: справочное пособие / Под ред. Д. Л. Федюкина. — М.: Химия, 1986. — 240 с."
+  corpus: [vlm/primenenie-rti]
+
+- key: pichugin
+  cite: "Пичугин А. М. Материаловедческие аспекты создания шинных резин. — М., 2008. — 383 с."
+  corpus: [text/a-m-pichugin-materialovedcheskie-aspekty-sozda.md]
+  verify: true
+
+- key: novopoltseva
+  cite: "Новопольцева О. М., Каблов В. Ф. и др. Материалы и создание рецептур резиновых смесей для шинной и резинотехнической промышленности: учеб. пособие / ВолгГТУ. — Волгоград, 2008. — 321 с."
+  corpus: [text/materialy-i-sozdanie-retseptur-rezinovykh-smesey-dlya-shinno.md]
+  verify: true
+
+- key: novye-kauchuki
+  cite: "Новые каучуки для шин. Растворные каучуки с повышенным содержанием винильных звеньев, альтернативные эмульсионному БСК. Транс-полимеры и сополимеры изопрена и бутадиена. — М., 2011."
+  corpus: [text/novye-kauchuki-dlya-shin-rastvornye-kauchuki-s-povyshennym-s.md]
+  verify: true
+
+- key: rubber-chemicals
+  cite: "Rubber Chemicals (технический обзор, 67 с.)"
+  corpus: [text/rubber-chemicals.md]
+  verify: true
+
+- key: rubber-additives
+  cite: "Rubber Additives — Compounding Ingredients (технический обзор, 43 с.)"
+  corpus: [text/rubber-additives-compounding-ingredients.md]
+  verify: true
+
+# --- Технология и производство ---------------------------------------------
+
+- key: tadmor
+  cite: "Тадмор З., Гогос К. Теоретические основы переработки полимеров / Пер. с англ. под ред. Р. В. Торнера. — М.: Химия, 1984. — 632 с."
+  corpus: [vlm/tadmor-teoreticheskie-osnovy-pererabotki-polimerov-1985-www-]
+
+- key: han
+  cite: "Хан Ч. Д. Реология в процессах переработки полимеров / Пер. с англ. под ред. Г. В. Виноградова, М. Л. Фридмана. — М.: Химия, 1979. — 368 с."
+  corpus: [vlm/han-reologiya-v-processah-pererabotki-polimerov-1979-www-mpl]
+
+- key: averko
+  cite: "Аверко-Антонович Ю. О., Омельченко Р. Я., Охотина Н. А., Эбич Ю. Р. Технология резиновых изделий: учеб. пособие для вузов. — Л.: Химия, 1991. — 352 с."
+  corpus: [text/yu-o-averko-antonovich-tekhnologia-rezinovykh-iz.md]
+  verify: true
+
+- key: ososhnik
+  cite: "Осошник И. А., Шутилин Ю. Ф., Карманова О. В. Производство резиновых технических изделий. — Воронеж: ВГТА, 2007. — 972 с."
+  corpus: [text/ososhnik-i-a-shutilin-yu-f-proizvodstvo-rezinovykh-tekhniche.md]
+  verify: true
+
+- key: vulc-regimes
+  cite: "Статья «Влияние тепловых режимов вулканизации на свойства резин» (7 с.)"
+  corpus: [text/vliyanie-teplovyh-rezhimov-vulkanizatsii-na-svoystva-rezin.md]
+  verify: true
+
+# --- Адгезия ---------------------------------------------------------------
+
+- key: basin
+  cite: "Басин В. Е. Адгезионная прочность. — М.: Химия, 1981. — 208 с."
+  corpus: [text/basin-ve-adgezionnaia-prochnost.md]
+
+- key: vakula
+  cite: "Вакула В. Л., Притыкин Л. М. Физическая химия адгезии полимеров. — М.: Химия, 1984. — 224 с."
+  corpus: [text/fizicheskaya-khimia-adgezii-polimerov-by-vakula-v-l-pritykin.md]
+
+- key: rubber-brass
+  cite: "Rubber Adhesion to Metal Surfaces with Emphasis on Rubber–Brass Adhesion (обзор)"
+  corpus: [text/rubber-adhesion-to-metal-surfaces-with-emphasis-on-rubberbra.md]
+  verify: true
+
+# --- Механика, расчёт, прогнозирование -------------------------------------
+
+- key: lukomskaya
+  cite: "Лукомская А. И., Евстратов В. Ф. Основы прогнозирования механического поведения каучуков и резин. — М.: Химия, 1975. — 360 с."
+  corpus: [text/a-i-lukomskaya-osnovy-prognozirovania-mekhanich.md]
+  verify: true
+
+- key: ogibalov
+  cite: "Огибалов П. М., Ломакин В. А., Кишкин Б. П. Механика полимеров. — М.: Изд-во МГУ, 1975. — 528 с."
+  corpus: [vlm/mechanics-of-polymers-ogibalov]
+  verify: true
+
+- key: lavendel
+  cite: "Лавендел Э. Э. Расчёт резинотехнических изделий. — М.: Машиностроение, 1976. — 232 с."
+  corpus: [vlm/lavendel-new]
+
+- key: kirichevsky
+  cite: "Киричевський В. В., Сахаров О. С. Нелінійні задачі термомеханіки конструкцій із слабостисливих еластомерів. — К.: Будівельник, 1992. — 216 с."
+  corpus: [vlm/kirichevski]
+
+- key: rti-calc
+  cite: "Методические материалы по расчёту РТИ: оболочки, рукава, виброизоляторы (файлы Oboloch, RUKAVA, Vibroizol, Ot_mp01, Tor_ob)"
+  corpus: [text/oboloch.md, text/rukava.md, text/vibroizol.md, text/ot-mp01.md, text/tor-ob.md]
+  verify: true
+
+- key: papers
+  cite: "Журнальные статьи корпуса: Cho 2016; Sauer 2015 (J. Appl. Phys.); Serra-Aguila 2019; Бочкарев, Тужиков"
+  corpus: [text/cho2016.md, text/sauer15-jap.md, text/serra-aguila2019.md, text/bochkarev-tuzhikov.md]
+  verify: true

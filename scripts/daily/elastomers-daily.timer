@@ -1,0 +1,11 @@
+[Unit]
+Description=Пособие «Эластомеры»: запуск раз в сутки
+
+[Timer]
+# GMPh — 02:00, «Космическая эволюция» — 08:00; эта порция открывает своё
+# пятичасовое окно лимитов после них.
+OnCalendar=*-*-* 14:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

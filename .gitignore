@@ -1,0 +1,22 @@
+/_site/
+/_freeze/
+/_generated/
+/.quarto/
+__pycache__/
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+
+**/*.quarto_ipynb
+
+# Первоисточники: сканы и распознанные тексты книг (авторские права) —
+# только локально, для сверки статей. См. README, раздел «Первоисточники».
+/sources/
+/Polymers/
+/dist-*.tgz
+
+# Личные черновики, журнал работы, логи ежедневных запусков
+/notes/
+/journal.md
+/logs/
+/SessionID.txt

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rti"
+version = "0.2.0"
+description = "Вычислительное ядро пособия «Эластомеры: химия, физика, технология переработки»"
+requires-python = ">=3.12"
+dependencies = ["numpy", "scipy", "pydantic", "pint"]
+license = { text = "MIT" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

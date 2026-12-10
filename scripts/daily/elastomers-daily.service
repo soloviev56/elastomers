@@ -1,0 +1,7 @@
+[Unit]
+Description=Пособие «Эластомеры»: ежедневная порция работы Claude
+
+[Service]
+Type=oneshot
+ExecStart=%h/work/claude_prjs/rubber_book/scripts/daily/run.sh
+TimeoutStartSec=infinity
