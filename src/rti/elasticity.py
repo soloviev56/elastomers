@@ -97,3 +97,36 @@ def energetic_fraction(T, f, beta_vol, lam=None, at="length"):
     else:
         raise ValueError("at — 'length' или 'ratio'")
     return float(-Tm * slope - correction)
+
+
+# --- Модели сеток: аффинная и фантомная, дефекты ------------------------------
+
+def phantom_modulus(nu, T, f):
+    """Модуль сдвига фантомной сетки G = (1 − 2/f) νRT (f — функциональность
+    узлов; для идеальной сетки ξ = ν(1 − 2/f) — циклический ранг)."""
+    return (1.0 - 2.0 / f) * shear_modulus(nu, T)
+
+
+def chains_from_modulus_phantom(G, T, f):
+    """Обратная задача для фантомной модели: ν = G / ((1 − 2/f) RT)."""
+    return chains_from_modulus(G, T) / (1.0 - 2.0 / f)
+
+
+def dangling_end_factor(Mc, Mn):
+    """Поправка Флори на свободные концы первичных цепей: доля эластически
+    активных цепей 1 − 2Mc/Mn (не меньше нуля)."""
+    return np.clip(1.0 - 2.0 * np.asarray(Mc, dtype=float) / Mn, 0.0, None)
+
+
+def nominal_stress_equibiaxial(lam, G):
+    """Условное напряжение при равнодвухосном растяжении несжимаемой
+    неогуковской сетки: σ = G(λ − λ⁻⁵)."""
+    lam = np.asarray(lam, dtype=float)
+    return G * (lam - lam ** -5)
+
+
+def nominal_stress_pure_shear(lam, G):
+    """Условное напряжение при чистом сдвиге (λ₂ = 1, λ₃ = 1/λ):
+    σ = G(λ − λ⁻³)."""
+    lam = np.asarray(lam, dtype=float)
+    return G * (lam - lam ** -3)

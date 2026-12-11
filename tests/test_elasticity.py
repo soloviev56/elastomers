@@ -60,3 +60,30 @@ def test_free_length_grows_as_cube_root_of_volume():
     beta_v, T = 6.6e-4, 350.0
     L_free = 0.1 * (1 + beta_v * 50) ** (1 / 3)
     assert el.force_fixed_length(T, L_free, 0.1, 300.0, beta_v, 1.0) == pytest.approx(0.0, abs=1e-12)
+
+
+def test_phantom_and_affine_moduli():
+    nu, T = 100.0, 298.15
+    assert el.phantom_modulus(nu, T, 4) == pytest.approx(0.5 * el.shear_modulus(nu, T))
+    assert el.phantom_modulus(nu, T, 1e9) == pytest.approx(el.shear_modulus(nu, T))
+    G = el.phantom_modulus(nu, T, 3)
+    assert el.chains_from_modulus_phantom(G, T, 3) == pytest.approx(nu)
+
+
+def test_dangling_end_factor():
+    assert el.dangling_end_factor(5e3, 2e5) == pytest.approx(0.95)
+    assert el.dangling_end_factor(1e5, 1e5) == 0.0
+
+
+@pytest.mark.parametrize("mode", ["equibiaxial", "pure_shear"])
+def test_other_modes_are_energy_derivatives(mode):
+    G, lam, h = 0.5e6, 1.7, 1e-6
+    if mode == "equibiaxial":
+        W = lambda l: 0.5 * G * (2 * l**2 + l**-4 - 3)
+        s = el.nominal_stress_equibiaxial(lam, G)
+        # сила на исходное сечение в каждом из двух направлений: σ = (1/2) dW/dλ
+        assert s == pytest.approx(0.5 * (W(lam + h) - W(lam - h)) / (2 * h), rel=1e-6)
+    else:
+        W = lambda l: 0.5 * G * (l**2 + 1 + l**-2 - 3)
+        s = el.nominal_stress_pure_shear(lam, G)
+        assert s == pytest.approx((W(lam + h) - W(lam - h)) / (2 * h), rel=1e-6)
