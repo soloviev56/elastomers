@@ -1,0 +1,71 @@
+import math
+
+import numpy as np
+import pytest
+
+from rti import structure as st
+
+
+def test_formula_mass_monomers():
+    assert st.formula_mass("C5H8") == pytest.approx(68.12, abs=0.01)     # изопрен
+    assert st.formula_mass("C4H6") == pytest.approx(54.09, abs=0.01)     # бутадиен
+    assert st.formula_mass("C8H8") == pytest.approx(104.15, abs=0.01)    # стирол
+    assert st.formula_mass("C3H3N") == pytest.approx(53.06, abs=0.01)    # акрилонитрил
+    assert st.formula_mass("C2H6OSi") == pytest.approx(74.15, abs=0.01)  # звено ПДМС
+    with pytest.raises(ValueError):
+        st.formula_mass("Xx2")
+
+
+def test_mass_mole_roundtrip():
+    m = [54.09, 104.15]
+    x = st.mole_fractions([0.765, 0.235], m)
+    assert x.sum() == pytest.approx(1)
+    assert st.mass_fractions(x, m) == pytest.approx([0.765, 0.235])
+
+
+def test_iodine_value_natural_rubber():
+    assert st.iodine_value(st.formula_mass("C5H8")) == pytest.approx(372.6, abs=0.1)
+
+
+def test_bernoulli_runs_normalised_and_mean():
+    p = 0.3
+    n = np.arange(1, 400)
+    assert st.bernoulli_run_number_fraction(n, p).sum() == pytest.approx(1)
+    assert (n * st.bernoulli_run_number_fraction(n, p)).sum() == pytest.approx(st.bernoulli_mean_run(p))
+    assert st.bernoulli_unit_fraction_in_runs(n, p).sum() == pytest.approx(1)
+
+
+def test_run_lengths_simulation_matches_theory():
+    rng = np.random.default_rng(0)
+    seq = st.random_sequence(200_000, 0.4, rng)
+    runs = st.run_lengths(seq)
+    assert runs.sum() == seq.sum()
+    assert runs.mean() == pytest.approx(st.bernoulli_mean_run(0.4), rel=0.02)
+
+
+def test_run_lengths_simple():
+    assert list(st.run_lengths([1, 1, 0, 1, 0, 0, 1, 1, 1])) == [2, 1, 3]
+
+
+def test_triads_sum_to_one():
+    mm, mr, rr = st.bernoulli_triads(0.7)
+    assert mm + mr + rr == pytest.approx(1)
+    assert mr ** 2 == pytest.approx(4 * mm * rr)   # признак бернуллиевской статистики
+
+
+def test_sol_fraction_equations():
+    assert st.sol_fraction_monodisperse(0.8) == 1.0
+    s = st.sol_fraction_monodisperse(2.0)
+    assert s == pytest.approx(math.exp(-2.0 * (1 - s)))
+    assert 0 < s < 1
+    sw = st.sol_fraction_most_probable(4.0)
+    assert sw + math.sqrt(sw) == pytest.approx(0.5)
+
+
+def test_crosslink_simulation_gel_fraction():
+    rng = np.random.default_rng(3)
+    n_chains, x = 20_000, 50
+    lengths = np.full(n_chains, x)
+    gamma = 2.0                                  # сшитых звеньев на цепь
+    g = st.crosslink_chains(lengths, int(gamma * n_chains / 2), rng)
+    assert g == pytest.approx(1 - st.sol_fraction_monodisperse(gamma), abs=0.02)
