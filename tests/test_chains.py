@@ -64,3 +64,39 @@ def test_gyration_radius_rod():
     bonds[0, :, 0] = 1.0                           # стержень длины 10, 11 атомов
     x = np.arange(11.0)
     assert ch.gyration_radius2(bonds)[0] == pytest.approx(((x - x.mean())**2).mean())
+
+
+def test_ris_independent_matches_formula():
+    theta, phig = np.radians(68.0), np.radians(120.0)
+    U = ch.ris_weights(2100.0, 0.0, 300.0)
+    P, pi = ch.ris_markov(U)
+    assert np.allclose(P, np.tile(pi, (3, 1)))                 # повороты независимы
+    cos_phi = pi[0] + (pi[1] + pi[2]) * np.cos(phig)
+    c = ch.c_inf_ris(theta, [0.0, phig, -phig], P, pi)
+    assert c == pytest.approx(ch.c_inf_hindered(theta, cos_phi), rel=1e-10)
+
+
+def test_ris_free_rotation_limit():
+    theta = np.radians(70.0)
+    P, pi = ch.ris_markov(ch.ris_weights(0.0, 0.0, 300.0))
+    # три равновероятных изомера с шагом 120°: ⟨cos φ⟩ = 0, как при свободном вращении
+    c = ch.c_inf_ris(theta, [0.0, 2 * np.pi / 3, -2 * np.pi / 3], P, pi)
+    assert c == pytest.approx(ch.c_inf_hindered(theta, 0.0))
+
+
+def test_ris_markov_stationary():
+    P, pi = ch.ris_markov(ch.ris_weights(2000.0, 8000.0, 400.0))
+    assert np.allclose(P.sum(axis=1), 1) and np.allclose(pi @ P, pi)
+    assert P[1, 2] < P[1, 1]                                    # g+g− подавлено
+
+
+def test_ris_sampling_matches_matrix():
+    rng = np.random.default_rng(1)
+    theta, phig = np.radians(68.0), np.radians(120.0)
+    phis = np.array([0.0, phig, -phig])
+    P, pi = ch.ris_markov(ch.ris_weights(2000.0, 6000.0, 400.0))
+    st = ch.ris_sample(3000, 300, P, pi, rng)
+    u = ch.bonds_from_angles(phis[st[:, 1:]], theta, rng)
+    c_sim = (ch.end_to_end(u) ** 2).sum(axis=1).mean() / 300
+    c_th = ch.c_inf_ris(theta, phis, P, pi)
+    assert c_sim == pytest.approx(c_th, rel=0.08)               # n конечно, шум ~2 %
