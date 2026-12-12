@@ -80,3 +80,51 @@ def averages(x):
     """Среднечисловая и среднемассовая длины по набору цепей."""
     x = np.asarray(x, dtype=float)
     return x.mean(), (x ** 2).sum() / x.sum()
+
+
+# --- Сополимеризация (концевая модель Майо–Льюиса) ----------------------------
+#
+# f1 — мольная доля мономера 1 в смеси мономеров, F1 — мгновенная мольная
+# доля звеньев 1 в образующемся сополимере; r1 = k11/k12, r2 = k22/k21.
+
+def instant_composition(f1, r1, r2):
+    """Уравнение Майо–Льюиса: F1 = (r1 f1² + f1 f2)/(r1 f1² + 2 f1 f2 + r2 f2²)."""
+    f1 = np.asarray(f1, dtype=float)
+    f2 = 1 - f1
+    return (r1 * f1**2 + f1 * f2) / (r1 * f1**2 + 2 * f1 * f2 + r2 * f2**2)
+
+
+def azeotrope(r1, r2):
+    """Азеотропный состав f1 = (1 − r2)/(2 − r1 − r2); None, если его нет
+    (r1 и r2 должны быть оба меньше или оба больше 1)."""
+    if (r1 - 1) * (r2 - 1) <= 0:
+        return None
+    return (1 - r2) / (2 - r1 - r2)
+
+
+def composition_drift(f10, r1, r2, conversions):
+    """Дрейф состава при периодической сополимеризации (уравнение Скейста
+    dX/df1 = (1 − X)/(F1 − f1)): возвращает массивы f1(X), мгновенного F1(X)
+    и среднего (накопленного) состава сополимера F̄1(X) для заданных мольных
+    конверсий X (0 ≤ X < 1)."""
+    from scipy.integrate import solve_ivp
+    X = np.asarray(conversions, dtype=float)
+
+    def rhs(x, y):                       # df1/dX = (f1 − F1)/(1 − X)
+        f1 = y[0]
+        return [(f1 - instant_composition(f1, r1, r2)) / (1 - x)]
+
+    sol = solve_ivp(rhs, (0.0, float(X.max())), [f10], t_eval=np.sort(np.unique(np.r_[0.0, X])),
+                    rtol=1e-10, atol=1e-12)
+    f1 = np.interp(X, sol.t, sol.y[0])
+    F1 = instant_composition(f1, r1, r2)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        Fbar = np.where(X > 0, (f10 - f1 * (1 - X)) / np.where(X > 0, X, 1), instant_composition(f10, r1, r2))
+    return f1, F1, Fbar
+
+
+def sequence_probabilities(f1, r1, r2):
+    """Вероятности присоединения в концевой модели: p11 = r1 f1/(r1 f1 + f2),
+    p22 = r2 f2/(r2 f2 + f1). Средние длины блоков 1/(1 − p11), 1/(1 − p22)."""
+    f2 = 1 - f1
+    return r1 * f1 / (r1 * f1 + f2), r2 * f2 / (r2 * f2 + f1)

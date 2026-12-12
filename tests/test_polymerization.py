@@ -49,3 +49,36 @@ def test_arrhenius():
     assert pm.arrhenius(1.0, 0.0, 300.0) == 1.0
     k1, k2 = pm.arrhenius(1e8, 40e3, 300.0), pm.arrhenius(1e8, 40e3, 310.0)
     assert np.log(k2 / k1) == pytest.approx(40e3 / 8.314462618 * (1 / 300 - 1 / 310))
+
+
+def test_mayo_lewis_limits():
+    assert pm.instant_composition(0.3, 1.0, 1.0) == pytest.approx(0.3)        # статистическая
+    assert pm.instant_composition(0.3, 0.0, 0.0) == pytest.approx(0.5)        # чередование
+    f = pm.azeotrope(0.35, 0.05)
+    assert pm.instant_composition(f, 0.35, 0.05) == pytest.approx(f)
+    assert pm.azeotrope(1.39, 0.78) is None
+
+
+def test_mayo_lewis_sequence_consistency():
+    # Доля звеньев 1 в марковской цепи с p11, p22 совпадает с уравнением Майо–Льюиса
+    f1, r1, r2 = 0.62, 1.39, 0.78
+    p11, p22 = pm.sequence_probabilities(f1, r1, r2)
+    F1 = (1 - p22) / ((1 - p11) + (1 - p22))
+    assert F1 == pytest.approx(pm.instant_composition(f1, r1, r2))
+
+
+def test_drift_mass_balance_and_monte_carlo():
+    rng = np.random.default_rng(3)
+    f10, r1, r2, X = 0.4, 0.35, 0.05, 0.8
+    f1, F1, Fbar = pm.composition_drift(f10, r1, r2, [X])
+    # моделирование: N молекул мономера расходуются по одной согласно F1 текущей смеси
+    n1, n2 = 40_000, 60_000
+    n_tot, used1 = n1 + n2, 0
+    while n1 + n2 > (1 - X) * n_tot:
+        p = pm.instant_composition(n1 / (n1 + n2), r1, r2)
+        if rng.random() < p:
+            n1 -= 1; used1 += 1
+        else:
+            n2 -= 1
+    assert Fbar[0] == pytest.approx(used1 / (X * n_tot), abs=0.01)
+    assert f1[0] == pytest.approx(n1 / (n1 + n2), abs=0.01)
