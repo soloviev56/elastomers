@@ -114,9 +114,8 @@ books:
   corpus: [text/materialy-i-sozdanie-retseptur-rezinovykh-smesey-dlya-shinno.md]
 
 - key: novye-kauchuki
-  cite: "Новые каучуки для шин. Растворные каучуки с повышенным содержанием винильных звеньев, альтернативные эмульсионному БСК. Транс-полимеры и сополимеры изопрена и бутадиена. — М., 2011."
+  cite: "Куперман Ф. Е. Новые каучуки для шин. Растворные каучуки с повышенным содержанием винильных звеньев, альтернативные эмульсионному БСК. Транс-полимеры и сополимеры изопрена и бутадиена. — М.: НТЦ «НИИШП», 2011. — 367 с. — ISBN 978-5-903767-06-9."
   corpus: [text/novye-kauchuki-dlya-shin-rastvornye-kauchuki-s-povyshennym-s.md]
-  verify: true
 
 - key: rubber-chemicals
   cite: "Rubber Chemicals (технический обзор, 67 с.)"
