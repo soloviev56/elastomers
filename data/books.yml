@@ -142,9 +142,8 @@ books:
   corpus: [text/yu-o-averko-antonovich-tekhnologia-rezinovykh-iz.md]
 
 - key: ososhnik
-  cite: "Осошник И. А., Шутилин Ю. Ф., Карманова О. В. Производство резиновых технических изделий. — Воронеж: ВГТА, 2007. — 972 с."
+  cite: "Осошник И. А., Шутилин Ю. Ф., Карманова О. В. Производство резиновых технических изделий: учеб. пособие / Под общ. ред. Ю. Ф. Шутилина. — Воронеж: ВГТА, 2007. — 972 с. — ISBN 978-5-89448-533-1."
   corpus: [text/ososhnik-i-a-shutilin-yu-f-proizvodstvo-rezinovykh-tekhniche.md]
-  verify: true
 
 - key: vulc-regimes
   cite: "Статья «Влияние тепловых режимов вулканизации на свойства резин» (7 с.)"
