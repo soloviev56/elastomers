@@ -128,3 +128,24 @@ def sequence_probabilities(f1, r1, r2):
     p22 = r2 f2/(r2 f2 + f1). Средние длины блоков 1/(1 − p11), 1/(1 − p22)."""
     f2 = 1 - f1
     return r1 * f1 / (r1 * f1 + f2), r2 * f2 / (r2 * f2 + f1)
+
+
+def composition_drift_mass(w2_charge, r1, r2, mass_conversions, M1, M2, x_max=0.995):
+    """Дрейф состава в массовых единицах, как его приводят справочники.
+
+    w2_charge — массовая доля мономера 2 в загрузке; mass_conversions —
+    массовые конверсии (доля превращённой массы мономеров); M1, M2 —
+    молярные массы мономеров. Возвращает массовые доли звеньев 2 в
+    мгновенно образующемся и в накопленном сополимере.
+    Массовая конверсия X_m = X·M̄_нак/M̄_0, где X — мольная конверсия,
+    M̄ — средняя молярная масса звена накопленного полимера и загрузки."""
+    Xm_pts = np.asarray(mass_conversions, dtype=float)
+    f10 = (1 - w2_charge) / M1 / ((1 - w2_charge) / M1 + w2_charge / M2)
+    X = np.linspace(0.0, x_max, 2001)
+    _, F1, Fbar = composition_drift(f10, r1, r2, X)
+
+    def w2(F):                                  # мольная доля 1 → массовая доля 2
+        return (1 - F) * M2 / ((1 - F) * M2 + F * M1)
+
+    Xm = X * (Fbar * M1 + (1 - Fbar) * M2) / (f10 * M1 + (1 - f10) * M2)
+    return np.interp(Xm_pts, Xm, w2(F1)), np.interp(Xm_pts, Xm, w2(Fbar))

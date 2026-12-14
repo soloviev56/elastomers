@@ -82,3 +82,21 @@ def test_drift_mass_balance_and_monte_carlo():
             n2 -= 1
     assert Fbar[0] == pytest.approx(used1 / (X * n_tot), abs=0.01)
     assert f1[0] == pytest.approx(n1 / (n1 + n2), abs=0.01)
+
+
+def test_drift_mass_units():
+    M1, M2 = 54.09, 53.06
+    # у азеотропа состав не меняется
+    f_az = pm.azeotrope(0.35, 0.05)
+    w_az = (1 - f_az) * M2 / ((1 - f_az) * M2 + f_az * M1)
+    inst, cum = pm.composition_drift_mass(w_az, 0.35, 0.05, [0.1, 0.5, 0.9], M1, M2)
+    assert np.allclose(inst, w_az, atol=1e-6) and np.allclose(cum, w_az, atol=1e-6)
+    # баланс массы: при почти полной конверсии накопленный состав → загрузка
+    inst, cum = pm.composition_drift_mass(0.18, 0.35, 0.05, [0.0, 0.99], M1, M2)
+    assert abs(cum[1] - 0.18) < 2e-3
+    # в начале мгновенный и накопленный составы совпадают
+    assert abs(inst[0] - cum[0]) < 1e-9
+    # при равных молярных массах массовая конверсия равна мольной
+    f1, F1, Fbar = pm.composition_drift(0.7, 0.35, 0.05, [0.6])
+    inst, cum = pm.composition_drift_mass(0.3, 0.35, 0.05, [0.6], 50.0, 50.0)
+    assert abs(cum[0] - (1 - Fbar[0])) < 1e-4
