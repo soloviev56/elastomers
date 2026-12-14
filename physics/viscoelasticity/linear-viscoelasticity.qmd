@@ -475,7 +475,7 @@ print(f"сутки при 70 °C ≈ {float(shift_70):.1f} суток при 30 
 
 ## Литература
 
-- Ферри Дж. Д. — Ferry J. D. Viscoelastic Properties of Polymers.
+- Ferry J. D. Viscoelastic Properties of Polymers.
   3rd ed. — New York: Wiley, 1980. — 641 p. Гл. 1, разд. B–E (ур. 7, 9,
   36–39, с. 7, 17–18); гл. 2, с. 41 ($J(t)G(t) \le 1$); гл. 11,
   табл. 11-II, с. 277; гл. 14, разд. B4, ур. 9–10, рис. 14-8 и 14-9,
