@@ -86,7 +86,7 @@ python scripts/sources.py page bartenev 150
 репозиторий не входит), логи — в `logs/`.
 
 ```bash
-scripts/daily/install.sh                  # включить таймер (14:00)
+scripts/daily/install.sh                  # включить таймер (02:00 и 14:00)
 scripts/daily/install.sh --remove         # выключить
 systemctl --user start elastomers-daily   # запустить порцию вне расписания
 ```
