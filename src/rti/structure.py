@@ -74,9 +74,37 @@ def bernoulli_unit_fraction_in_runs(n, p):
     return n * p ** (n - 1) * (1 - p) ** 2
 
 
+def unit_fraction_in_runs_at_least(L, p):
+    """Доля звеньев A в блоках длиной не меньше L: p^(L−1)·[L(1 − p) + p].
+
+    Верна для любой последовательности с геометрическим распределением длин
+    блоков A: для бернуллиевской p — доля звеньев A, для марковской
+    (концевая модель сополимеризации) p — вероятность p_AA того, что за
+    звеном A следует A."""
+    L = np.asarray(L, dtype=float)
+    return p ** (L - 1) * (L * (1 - p) + p)
+
+
 def random_sequence(n_units, p, rng):
     """Бернуллиевская последовательность: массив bool (True — звено A)."""
     return rng.random(n_units) < p
+
+
+def markov_sequence(n_units, p_aa, p_bb, rng):
+    """Марковская последовательность первого порядка (концевая модель):
+    за A следует A с вероятностью p_aa, за B следует B с вероятностью p_bb.
+    Массив bool (True — звено A); первое звено — из стационарного состава."""
+    u = rng.random(n_units)
+    seq = np.empty(n_units, dtype=bool)
+    seq[0] = u[0] < (1 - p_bb) / ((1 - p_aa) + (1 - p_bb))
+    for i in range(1, n_units):
+        seq[i] = u[i] < (p_aa if seq[i - 1] else 1 - p_bb)
+    return seq
+
+
+def markov_composition(p_aa, p_bb):
+    """Доля звеньев A в марковской цепи: (1 − p_bb)/[(1 − p_aa) + (1 − p_bb)]."""
+    return (1 - p_bb) / ((1 - p_aa) + (1 - p_bb))
 
 
 def run_lengths(seq):

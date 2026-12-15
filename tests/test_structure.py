@@ -69,3 +69,22 @@ def test_crosslink_simulation_gel_fraction():
     gamma = 2.0                                  # сшитых звеньев на цепь
     g = st.crosslink_chains(lengths, int(gamma * n_chains / 2), rng)
     assert g == pytest.approx(1 - st.sol_fraction_monodisperse(gamma), abs=0.02)
+
+
+def test_unit_fraction_in_runs_at_least_matches_sum():
+    p, L = 0.7, 4
+    n = np.arange(L, 2000)
+    exact = st.bernoulli_unit_fraction_in_runs(n, p).sum()
+    assert st.unit_fraction_in_runs_at_least(L, p) == pytest.approx(exact)
+    assert st.unit_fraction_in_runs_at_least(1, p) == pytest.approx(1)
+
+
+def test_markov_sequence_runs_and_composition():
+    rng = np.random.default_rng(3)
+    p_aa, p_bb = 0.57, 0.43
+    seq = st.markov_sequence(300_000, p_aa, p_bb, rng)
+    assert seq.mean() == pytest.approx(st.markov_composition(p_aa, p_bb), abs=0.005)
+    runs = st.run_lengths(seq)
+    assert runs.mean() == pytest.approx(1 / (1 - p_aa), rel=0.02)
+    frac = runs[runs >= 5].sum() / runs.sum()
+    assert frac == pytest.approx(st.unit_fraction_in_runs_at_least(5, p_aa), abs=0.01)
