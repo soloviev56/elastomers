@@ -5,6 +5,10 @@ from scipy import constants
 
 from rti import strength as s
 
+# mpmath, вызываемый из SymPy, предупреждает об устаревшей внутренней функции;
+# к проверяемому коду это не относится.
+pytestmark = pytest.mark.filterwarnings("ignore:bitcount function is deprecated:DeprecationWarning")
+
 R = constants.R
 
 

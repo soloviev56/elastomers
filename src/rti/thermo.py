@@ -100,3 +100,42 @@ def compound_thermophysics(mass_parts, ingredients=None, k_rule="linear"):
     return {"cp": float(cp), "rho": float(rho), "k": float(k),
             "a": float(k / (rho * cp)), "mass_frac": w, "vol_frac": phi,
             "total_mass_parts": float(total_m)}
+
+
+# --- Теплопроводность наполненных резин и тепловые оценки -------------------
+
+def wiener_bounds(k_m, k_f, phi):
+    """Границы Винера для двухфазной смеси с объёмной долей φ фазы k_f:
+    последовательное (1/k = (1−φ)/k_m + φ/k_f) и параллельное
+    (k = (1−φ)k_m + φk_f) соединение слоёв. Возвращает (нижняя, верхняя)."""
+    phi = np.asarray(phi, dtype=float)
+    lower = 1.0 / ((1 - phi) / k_m + phi / k_f)
+    upper = (1 - phi) * k_m + phi * k_f
+    return lower, upper
+
+
+def maxwell_conductivity(k_m, k_f, phi):
+    """Теплопроводность матрицы k_m со сферическими включениями k_f при
+    объёмной доле φ (Максвелл):
+    k/k_m = [k_f + 2k_m + 2φ(k_f − k_m)] / [k_f + 2k_m − φ(k_f − k_m)].
+    При k_f → ∞: k/k_m = (1 + 2φ)/(1 − φ)."""
+    phi = np.asarray(phi, dtype=float)
+    if np.isinf(k_f):
+        return k_m * (1 + 2 * phi) / (1 - phi)
+    d = k_f - k_m
+    return k_m * (k_f + 2 * k_m + 2 * phi * d) / (k_f + 2 * k_m - phi * d)
+
+
+def plate_heating_time(L, a, fraction_left):
+    """Время, за которое недогрев центра пластины толщиной L (нагрев с обеих
+    сторон, постоянная температура поверхности) уменьшится до доли
+    `fraction_left` начального; первый член ряда:
+    θ = (4/π)·exp(−π²at/L²) ⇒ t = L²/(π²a)·ln[4/(π·fraction_left)].
+    Точно при fraction_left ≲ 0,6."""
+    return L**2 / (np.pi**2 * a) * np.log(4 / (np.pi * fraction_left))
+
+
+def cylinder_heat_buildup(q, R, k):
+    """Наибольший перегрев оси длинного цилиндра радиуса R с равномерным
+    тепловыделением q (Вт/м³) над температурой поверхности: ΔT = qR²/(4k)."""
+    return q * R**2 / (4 * k)
