@@ -84,6 +84,16 @@ def activation_energy(t1, T1_c, t2, T2_c):
     return R_GAS * np.log(t1 / t2) / (1 / _kelvin(T1_c) - 1 / _kelvin(T2_c))
 
 
+def scorch_consumed(history, t_ref, T_ref_c, Ea):
+    """Израсходованная доля запаса до подвулканизации по правилу аддитивности:
+    Σ Δt_i / t_s(T_i), где t_s(T) пересчитывается по Аррениусу от t_ref при T_ref.
+
+    history — последовательность пар (длительность, температура °C); единица
+    времени та же, что у t_ref. Доля ≥ 1 означает подвулканизацию.
+    """
+    return float(sum(dt / arrhenius_time(t_ref, T_ref_c, T, Ea) for dt, T in history))
+
+
 def k10(Ea, T_c):
     """Температурный коэффициент: во сколько раз сокращается время при
     нагреве от T до T + 10 K."""
