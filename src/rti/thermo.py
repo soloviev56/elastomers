@@ -139,3 +139,61 @@ def cylinder_heat_buildup(q, R, k):
     """Наибольший перегрев оси длинного цилиндра радиуса R с равномерным
     тепловыделением q (Вт/м³) над температурой поверхности: ΔT = qR²/(4k)."""
     return q * R**2 / (4 * k)
+
+
+# --- Теплоносители и нагрев при вулканизации ---------------------------------
+
+# Уравнение линии насыщения воды IAPWS-IF97, область 4 (Wagner et al., 2000)
+_IF97_N = (0.11670521452767e4, -0.72421316703206e6, -0.17073846940092e2,
+           0.12020824702470e5, -0.32325550322333e7, 0.14915108613530e2,
+           -0.48232657361591e4, 0.40511340542057e6, -0.23855557567849,
+           0.65017534844798e3)
+
+
+def steam_saturation_pressure(T_c):
+    """Давление насыщенного водяного пара (абсолютное), МПа, при температуре
+    T_c (°C); IAPWS-IF97, 273,15 K ≤ T ≤ 647,096 K."""
+    n = _IF97_N
+    T = np.asarray(T_c, dtype=float) + 273.15
+    th = T + n[8] / (T - n[9])
+    A = th**2 + n[0] * th + n[1]
+    B = n[2] * th**2 + n[3] * th + n[4]
+    C = n[5] * th**2 + n[6] * th + n[7]
+    return (2 * C / (-B + np.sqrt(B**2 - 4 * A * C)))**4
+
+
+def steam_saturation_temperature(p_MPa):
+    """Температура насыщения, °C, при абсолютном давлении p_MPa (обращение
+    steam_saturation_pressure численно)."""
+    from scipy.optimize import brentq
+    f = lambda p: brentq(lambda T: steam_saturation_pressure(T) - p, 0.01, 373.9)
+    return np.vectorize(f)(p_MPa) if np.ndim(p_MPa) else f(p_MPa)
+
+
+def plate_first_eigenvalue(Bi):
+    """Первый корень μ уравнения μ·tg μ = Bi (0 < μ < π/2)."""
+    from scipy.optimize import brentq
+    if Bi <= 0:
+        raise ValueError("Bi должно быть > 0")
+    if np.isinf(Bi):
+        return np.pi / 2
+    return brentq(lambda m: m * np.tan(m) - Bi, 1e-12, np.pi / 2 - 1e-12)
+
+
+def plate_heating_time_conv(L, a, k, h, fraction_left):
+    """Время, за которое недогрев центра пластины толщиной L, нагреваемой с
+    обеих сторон средой с коэффициентом теплоотдачи h, Вт/(м²·К), уменьшится
+    до доли `fraction_left`; первый член ряда:
+    θ = C₁·exp(−μ₁²at/l²), l = L/2, Bi = hl/k, μ₁·tg μ₁ = Bi,
+    C₁ = 4 sin μ₁ / (2μ₁ + sin 2μ₁). При h → ∞ совпадает с plate_heating_time."""
+    l = L / 2
+    mu = plate_first_eigenvalue(h * l / k)
+    C1 = 4 * np.sin(mu) / (2 * mu + np.sin(2 * mu))
+    return l**2 / (mu**2 * a) * np.log(C1 / fraction_left)
+
+
+def dielectric_heating_power(f, E_rms, eps_r, tan_delta):
+    """Удельная мощность диэлектрического нагрева, Вт/м³:
+    P = 2π f ε₀ ε′ tg δ E²_эфф (E — эффективная напряжённость, В/м)."""
+    from scipy.constants import epsilon_0
+    return 2 * np.pi * f * epsilon_0 * eps_r * tan_delta * E_rms**2

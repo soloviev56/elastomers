@@ -75,3 +75,37 @@ def test_cylinder_heat_buildup_solves_poisson():
     lap = sp.diff(r * sp.diff(T, r), r) / r
     assert sp.simplify(k * lap + q) == 0
     assert thermo.cylinder_heat_buildup(4.0, 1.0, 1.0) == pytest.approx(1.0)
+
+
+def test_steam_saturation_if97_check_values():
+    # контрольные значения IAPWS-IF97 (табл. 35 релиза): 300, 500, 600 K
+    from rti.thermo import steam_saturation_pressure as ps
+    assert abs(ps(300 - 273.15) / 0.353658941e-2 - 1) < 1e-8
+    assert abs(ps(500 - 273.15) / 0.263889776e1 - 1) < 1e-8
+    assert abs(ps(600 - 273.15) / 0.123443146e2 - 1) < 1e-8
+
+
+def test_steam_saturation_temperature_inverse():
+    from rti.thermo import steam_saturation_pressure as ps, steam_saturation_temperature as ts
+    assert abs(ts(0.101325) - 99.97) < 0.01
+    assert abs(ts(ps(151.3)) - 151.3) < 1e-6
+
+
+def test_plate_heating_conv_limits():
+    import numpy as np
+    from rti.thermo import plate_heating_time, plate_heating_time_conv, plate_first_eigenvalue
+    L, a, k = 0.01, 1.7e-7, 0.285
+    assert abs(plate_heating_time_conv(L, a, k, 1e9, 0.05) / plate_heating_time(L, a, 0.05) - 1) < 1e-4
+    # малые Bi: μ² → Bi, сосредоточенная ёмкость t = (ρc l/h)·ln(1/θ)
+    mu = plate_first_eigenvalue(1e-4)
+    assert abs(mu**2 / 1e-4 - 1) < 1e-4
+    h = 0.05                 # Bi ≈ 9e-4
+    t = plate_heating_time_conv(L, a, k, h, 0.05)
+    assert abs(t / ((k / a) * (L / 2) / h * np.log(20)) - 1) < 1e-3
+
+
+def test_dielectric_heating_power():
+    from scipy.constants import epsilon_0
+    from rti.thermo import dielectric_heating_power
+    P = dielectric_heating_power(2.45e9, 1e4, 3.0, 0.1)
+    assert abs(P - 2 * 3.141592653589793 * 2.45e9 * epsilon_0 * 0.3 * 1e8) < 1e-6 * P
