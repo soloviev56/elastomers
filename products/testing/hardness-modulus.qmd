@@ -413,10 +413,7 @@ for S in (30, 50, 70, 85):
   с. 35–36, рис. 18.
 - Справочник резинщика. Материалы резинового производства. — М.: Химия,
   1971. — 608 с. — Словарь терминов, с. 568–569.
-- Gent A. N. On the relation between indentation hardness and Young's
-  modulus // Transactions of the Institution of the Rubber Industry. —
-  1958. — Vol. 34. — P. 46–57. Перепечатка: Rubber Chemistry and
-  Technology. — 1958. — Vol. 31, № 4. — P. 896–906.
+- Gent A. N. On the relation between indentation hardness and Young's modulus // Rubber Chemistry and Technology. — 1958. — Vol. 31, № 4. — P. 896–906. — DOI: 10.5254/1.3542351. (Первая публикация — Transactions of the Institution of the Rubber Industry, 1958, vol. 34.)
 - Hertz H. Über die Berührung fester elastischer Körper // Journal für
   die reine und angewandte Mathematik. — 1882. — Bd. 92. — S. 156–171.
 - Johnson K. L. Contact Mechanics. — Cambridge: Cambridge University

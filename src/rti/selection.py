@@ -5,7 +5,8 @@
 (буква 2) — наибольшее объёмное набухание в масле ASTM № 3 (IRM 903),
 70 ч при температуре типа, но не выше 150 °C (табл. 2). Приложение X1
 (табл. X1.1) — каучуки, которыми обычно достигаются сочетания тип/класс.
-Источник: ASTM D2000-01, Standard Classification System for Rubber
+Источник: ASTM D2000 (табл. сверены по изданию D2000-01; действующее —
+D2000-18, переутв. 2024), Standard Classification System for Rubber
 Products in Automotive Applications.
 """
 from __future__ import annotations

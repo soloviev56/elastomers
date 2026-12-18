@@ -249,7 +249,7 @@ print(f"объёмная доля масла {cp.volume_fractions(oe_sbr)['ма�
 | Ди(2-этилгексил)себацинат (ДОС) | C₂₆H₅₀O₄ | 427 | 913–919 | 19–23 | 222–228 при 133 Па | 215 | −60 |
 | Три(2-этилгексил)тримеллитат (ТОТМ) | C₃₃H₅₄O₆ | 547 | 987 | 286 | 260 при 133 Па | 260 | −46 |
 
-: Свойства сложноэфирных пластификаторов (Большой справочник резинщика, ч. 1, 2012, табл. 6.1.1, с. 557, по ГОСТ 8728-77; сверено со сканом; $M$ — расчёт) {#tbl-esters}
+: Свойства сложноэфирных пластификаторов (Большой справочник резинщика, ч. 1, 2012, табл. 6.1.1, с. 557, по ГОСТ 8728-77, ныне действует ГОСТ 8728-88; сверено со сканом; $M$ — расчёт) {#tbl-esters}
 
 Дик (2010, с. 415) предлагает простую оценку полярности эфира — по
 числу атомов кислорода и углерода в молекуле: длинные углеводородные
@@ -473,7 +473,8 @@ for name, p, m in zip(cols, phr, M300[1]):
   16 November 2005 amending for the 27th time Council Directive
   76/769/EEC relating to restrictions on the marketing and use of
   certain dangerous substances and preparations (polycyclic aromatic
-  hydrocarbons in extender oils and tyres). — Текст: EUR-Lex,
+  hydrocarbons in extender oils and tyres) // Official Journal of the
+  European Union. — 2005. — L 323, 9.12.2005. — P. 51. — EUR-Lex,
   CELEX 32005L0069 (утратила силу 31.05.2009; требования перенесены в
   пункт 50 приложения XVII регламента (EC) № 1907/2006 REACH).
 
