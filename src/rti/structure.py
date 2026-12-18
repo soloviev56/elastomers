@@ -31,6 +31,19 @@ def formula_mass(formula: str) -> float:
     return total
 
 
+def element_mass_fraction(units, element: str) -> float:
+    """Массовая доля элемента в сополимере. `units` — словарь
+    {брутто-формула звена: мольная доля}, например
+    {"C2H2F2": 0.78, "C3F6": 0.22}; доли нормируются."""
+    num = den = 0.0
+    for formula, x in units.items():
+        count = sum(int(n) if n else 1
+                    for el, n in re.findall(r"([A-Z][a-z]?)(\d*)", formula) if el == element)
+        num += x * count * ATOMIC_MASS[element]
+        den += x * formula_mass(formula)
+    return num / den
+
+
 def mole_fractions(mass_fractions, molar_masses):
     """Мольные доли звеньев по массовым долям: x_i = (w_i/M_i) / Σ(w_j/M_j)."""
     w = np.asarray(mass_fractions, dtype=float)

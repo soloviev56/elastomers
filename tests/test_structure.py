@@ -88,3 +88,13 @@ def test_markov_sequence_runs_and_composition():
     assert runs.mean() == pytest.approx(1 / (1 - p_aa), rel=0.02)
     frac = runs[runs >= 5].sum() / runs.sum()
     assert frac == pytest.approx(st.unit_fraction_in_runs_at_least(5, p_aa), abs=0.01)
+
+
+def test_element_mass_fraction():
+    from rti.structure import element_mass_fraction, ATOMIC_MASS, formula_mass
+    # ПТФЭ: 4F / C2F4
+    assert abs(element_mass_fraction({"C2F4": 1.0}, "F") - 4 * ATOMIC_MASS["F"] / formula_mass("C2F4")) < 1e-12
+    # нормировка долей и отсутствие элемента
+    assert element_mass_fraction({"C2H4": 2.0}, "F") == 0.0
+    w = element_mass_fraction({"C2H2F2": 1, "C3F6": 1}, "F")
+    assert abs(w - 8 * ATOMIC_MASS["F"] / (formula_mass("C2H2F2") + formula_mass("C3F6"))) < 1e-12
