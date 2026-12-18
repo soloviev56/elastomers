@@ -27,3 +27,16 @@ def d32_over_d10(sigma_g):
     откуда d32/d10 = exp(2 s²).
     """
     return np.exp(2.0 * np.log(sigma_g) ** 2)
+
+
+def plate_thickness(S, rho):
+    """Толщина тонких пластинок, нм, по удельной поверхности S (м²/г):
+    S = 2/(rho·t), если площадью торцов можно пренебречь."""
+    return 2000.0 / (rho * np.asarray(S, dtype=float))
+
+
+def surface_group_content(sigma, S):
+    """Содержание поверхностных групп, ммоль/г, при поверхностной
+    плотности sigma (групп на нм²) и удельной поверхности S (м²/г)."""
+    from scipy.constants import N_A
+    return sigma * 1e18 * np.asarray(S, dtype=float) / N_A * 1e3

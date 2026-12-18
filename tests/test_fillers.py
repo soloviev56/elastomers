@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from rti import fillers
 
@@ -26,3 +27,11 @@ def test_lognormal_ratio_matches_sampling():
     d32 = (d**3).mean() / (d**2).mean()
     assert abs(d32 / d.mean() - fillers.d32_over_d10(sg)) < 0.01
     assert fillers.d32_over_d10(1.0) == 1.0
+
+
+def test_plate_thickness_and_groups():
+    from rti import fillers as fl
+    # пластинка толщиной 50 нм из материала 2,0 г/см³: S = 2/(ρt) = 20 м²/г
+    assert fl.plate_thickness(20.0, 2.0) == pytest.approx(50.0)
+    # 1 группа/нм² на 100 м²/г: 1e20 групп/г = 0,166 ммоль/г
+    assert fl.surface_group_content(1.0, 100.0) == pytest.approx(0.16605, rel=1e-4)
