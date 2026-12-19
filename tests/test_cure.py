@@ -74,3 +74,38 @@ def test_slab_exotherm_heats_center():
     center = r["T"][:, r["T"].shape[1] // 2]
     assert center.max() > 150.5
     assert center[0] == pytest.approx(150.0, abs=1e-6)
+
+
+def test_reversion_degree_limits_and_ode():
+    from rti import cure
+    tau = np.linspace(0, 50, 5001)
+    x = cure.reversion_degree(tau, 0.5, 0.02)
+    # решение dx/dτ = k e^{−kτ} − kr x
+    dx = np.gradient(x, tau)
+    assert np.allclose(dx[1:-1], (0.5 * np.exp(-0.5 * tau) - 0.02 * x)[1:-1], atol=1e-4)
+    assert np.allclose(cure.reversion_degree(tau, 0.5, 0.0), 1 - np.exp(-0.5 * tau))
+    assert cure.reversion_degree(-1.0, 0.5, 0.02) == 0.0
+
+
+def test_kamal_sourour_iso_first_order_limit():
+    from rti import cure
+    t = np.linspace(0, 10, 101)
+    a = cure.kamal_sourour_iso(t, 0.3, 0.0, 1.0, 1.0)
+    assert np.allclose(a, 1 - np.exp(-0.3 * t), atol=1e-6)
+
+
+def test_coran_dis_time_symmetric():
+    from rti import cure
+    assert cure.coran_dis_time(0.1, 0.5) == pytest.approx(np.log(5) / 0.4)
+    assert cure.coran_dis_time(0.5, 0.1) == pytest.approx(cure.coran_dis_time(0.1, 0.5))
+
+
+def test_arrhenius_fit_recovers_parameters():
+    from rti import cure
+    T = np.array([140.0, 150.0, 160.0, 170.0])
+    k = 1e10 * np.exp(-90e3 / (cure.R_GAS * (T + 273.15)))
+    f = cure.arrhenius_fit(T, k)
+    assert f["E"] == pytest.approx(90e3, rel=1e-9) and f["lnA"] == pytest.approx(np.log(1e10))
+    g = cure.arrhenius_fit(T, k * np.array([1.01, 0.99, 1.02, 0.98]), T_ref_c=155.0)
+    h = cure.arrhenius_fit(T, k * np.array([1.01, 0.99, 1.02, 0.98]))
+    assert abs(g["corr"]) < 0.2 and h["corr"] > 0.99

@@ -154,3 +154,60 @@ def slab_temp_cure_profile(t_eval, thickness: float, n_nodes: int = 11,
     a_out = np.clip(sol.y[n_nodes:, :].T, 0.0, 1.0)
     x = np.linspace(0.0, thickness, n_nodes)
     return {"t": sol.t, "x": x, "T": T_out, "alpha": a_out}
+
+
+# --- Аппроксимация реометрических кривых и параметры Аррениуса -------------
+
+def reversion_degree(tau, k: float, kr: float):
+    """Относительная густота сетки в схеме «предшественник → узел →
+    разрушенный узел» (последовательные реакции первого порядка):
+    x = k/(k − kr)·(e^{−kr·τ} − e^{−k·τ}), τ < 0 → 0; kr = 0 → 1 − e^{−kτ}."""
+    tau = np.clip(np.asarray(tau, dtype=float), 0.0, None)
+    if kr == 0:
+        return 1.0 - np.exp(-k * tau)
+    return k / (k - kr) * (np.exp(-kr * tau) - np.exp(-k * tau))
+
+
+def kamal_sourour_iso(t, k1: float, k2: float, m: float, n: float):
+    """Изотермическая модель Камала–Сурура с заданными k1, k2 (1/время):
+    dα/dt = (k1 + k2·α^m)(1 − α)^n, α(0) = 0. t — неубывающий массив ≥ 0."""
+    t = np.asarray(t, dtype=float)
+
+    def ode(_, y):
+        a = min(max(y[0], 0.0), 1.0)
+        return [(k1 + k2 * a ** m) * (1.0 - a) ** n]
+
+    sol = solve_ivp(ode, (0.0, float(t[-1])), [0.0], t_eval=t,
+                    method="LSODA", rtol=1e-8, atol=1e-10)
+    return np.clip(sol.y[0], 0.0, 1.0)
+
+
+def coran_dis_time(k1: float, k2: float) -> float:
+    """Время исчерпания ускорителя в схеме Корана (квазистационарное
+    приближение): A/A0 = (k1·e^{−(k1−k2)t} − k2)/(k1 − k2) = 0 ⇒
+    t_dis = ln(k1/k2)/(k1 − k2)."""
+    return float(np.log(k1 / k2) / (k1 - k2))
+
+
+def arrhenius_fit(temp_c, k, T_ref_c=None):
+    """Линейная регрессия ln k = ln k_ref − (E/R)(1/T − 1/T_ref).
+
+    Возвращает dict: E (Дж/моль), se_E, k_ref (при T_ref), lnA, se_lnA,
+    corr — коэффициент корреляции оценок (ln k_ref, E), dof, r2.
+    Без T_ref корреляция относится к паре (ln A, E).
+    """
+    T = _kelvin(temp_c)
+    y = np.log(np.asarray(k, dtype=float))
+    x = 1.0 / T - (0.0 if T_ref_c is None else 1.0 / _kelvin(T_ref_c))
+    X = np.column_stack([np.ones_like(x), -x / R_GAS])
+    beta, res, *_ = np.linalg.lstsq(X, y, rcond=None)
+    dof = len(y) - 2
+    resid = y - X @ beta
+    s2 = float(resid @ resid) / dof if dof > 0 else float("nan")
+    cov = np.linalg.inv(X.T @ X) * s2
+    se = np.sqrt(np.diag(cov))
+    r2 = 1 - float(resid @ resid) / float(((y - y.mean()) ** 2).sum())
+    lnA = beta[0] if T_ref_c is None else beta[0] + beta[1] / (R_GAS * _kelvin(T_ref_c))
+    return {"E": float(beta[1]), "se_E": float(se[1]), "ln_k0": float(beta[0]),
+            "se_ln_k0": float(se[0]), "lnA": float(lnA),
+            "corr": float(cov[0, 1] / (se[0] * se[1])), "dof": dof, "r2": r2}
