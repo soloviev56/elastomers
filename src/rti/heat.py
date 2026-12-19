@@ -44,3 +44,23 @@ def plate_center_temperature(t, L, a, T0_c, T1_c, terms=50):
     T = np.atleast_1d(T).astype(float)
     T[t <= 0] = T0_c
     return T
+
+
+def plate_eigenvalues(Bi, terms=40):
+    """Корни μₙ уравнения μ·tg μ = Bi, n = 1..terms (μₙ ∈ ((n−1)π, (n−½)π))."""
+    from scipy.optimize import brentq
+    return np.array([brentq(lambda m: m * np.tan(m) - Bi,
+                            i * np.pi + 1e-12, i * np.pi + np.pi / 2 - 1e-12)
+                     for i in range(terms)])
+
+
+def plate_center_ratio_conv(t, L, a, k, h, terms=40):
+    """Безразмерный недогрев центра θ = (T − T_среды)/(T₀ − T_среды) пластины
+    толщиной L, нагреваемой с обеих сторон средой с коэффициентом
+    теплоотдачи h, Вт/(м²·К); k — теплопроводность, a — температуропроводность.
+    Полный ряд: θ = Σ Cₙ·exp(−μₙ²·a·t/l²), l = L/2, Cₙ = 4 sin μₙ/(2μₙ + sin 2μₙ).
+    Для прямоугольного бруска θ — произведение θ трёх пластин."""
+    l = L / 2
+    mu = plate_eigenvalues(h * l / k, terms)
+    C = 4 * np.sin(mu) / (2 * mu + np.sin(2 * mu))
+    return float(np.sum(C * np.exp(-mu**2 * a * t / l**2)))

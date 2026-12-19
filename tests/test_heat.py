@@ -30,3 +30,16 @@ def test_plate_center_profile_monotonic_heating():
     T = heat.plate_center_temperature(t, L, a, T0, T1)
     assert T[0] == pytest.approx(T0)
     assert T[0] <= T[1] <= T[2]
+
+
+def test_plate_center_ratio_conv():
+    from rti.heat import plate_center_ratio_conv, plate_center_temperature
+    L, a, k = 0.02, 1e-7, 0.2
+    t = 1500.0
+    # при h → ∞ совпадает с решением для постоянной температуры поверхности
+    th_inf = plate_center_ratio_conv(t, L, a, k, 1e9)
+    T = plate_center_temperature(np.array([t]), L, a, 20.0, 120.0)[0]
+    assert th_inf == pytest.approx((120.0 - T) / 100.0, abs=1e-6)
+    # в начальный момент θ = 1, конечный h замедляет нагрев
+    assert plate_center_ratio_conv(1e-3, L, a, k, 10.0) == pytest.approx(1.0, abs=1e-3)
+    assert plate_center_ratio_conv(t, L, a, k, 10.0) > th_inf
