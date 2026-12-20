@@ -12,6 +12,8 @@ def test_formula_mass_monomers():
     assert st.formula_mass("C8H8") == pytest.approx(104.15, abs=0.01)    # стирол
     assert st.formula_mass("C3H3N") == pytest.approx(53.06, abs=0.01)    # акрилонитрил
     assert st.formula_mass("C2H6OSi") == pytest.approx(74.15, abs=0.01)  # звено ПДМС
+    assert st.formula_mass("ZnO") == pytest.approx(81.38, abs=0.01)
+    assert st.formula_mass("C6H12N2S4Zn") == pytest.approx(305.8, abs=0.1)  # ДМДТКЦ
     with pytest.raises(ValueError):
         st.formula_mass("Xx2")
 
