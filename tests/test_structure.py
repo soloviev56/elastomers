@@ -100,3 +100,9 @@ def test_element_mass_fraction():
     assert element_mass_fraction({"C2H4": 2.0}, "F") == 0.0
     w = element_mass_fraction({"C2H2F2": 1, "C3F6": 1}, "F")
     assert abs(w - 8 * ATOMIC_MASS["F"] / (formula_mass("C2H2F2") + formula_mass("C3F6"))) < 1e-12
+
+
+def test_acid_number_stearic():
+    # стеариновая кислота C18H36O2: 56,105·1000/284,48 = 197,2 мг KOH/г
+    assert st.acid_number(st.formula_mass("C18H36O2")) == pytest.approx(197.2, abs=0.1)
+    assert st.acid_number(146.14, 2) == pytest.approx(767.8, abs=0.2)  # адипиновая кислота

@@ -18,7 +18,7 @@ ATOMIC_MASS = {
     "H": 1.008, "C": 12.011, "N": 14.007, "O": 15.999,
     "F": 18.998, "Si": 28.085, "S": 32.06, "Cl": 35.45,
     "Br": 79.904, "I": 126.90,
-    "Mg": 24.305, "Ca": 40.078, "Zn": 65.38,
+    "K": 39.098, "Mg": 24.305, "Ca": 40.078, "Zn": 65.38,
 }
 
 
@@ -65,6 +65,12 @@ def iodine_value(mass_per_double_bond):
     """Теоретическое йодное число: г I₂ на 100 г вещества, если на каждые
     `mass_per_double_bond` грамм приходится одна двойная связь C=C."""
     return 100.0 * formula_mass("I2") / np.asarray(mass_per_double_bond, dtype=float)
+
+
+def acid_number(molar_mass, n_acid_groups: int = 1):
+    """Теоретическое кислотное число: мг KOH на 1 г кислоты с молярной
+    массой `molar_mass` (г/моль) и `n_acid_groups` группами COOH."""
+    return 1000.0 * n_acid_groups * formula_mass("KOH") / np.asarray(molar_mass, dtype=float)
 
 
 # --- Последовательности звеньев (бернуллиевская статистика) -----------------
