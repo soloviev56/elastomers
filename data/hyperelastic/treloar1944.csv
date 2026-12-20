@@ -1,0 +1,49 @@
+# Treloar L. R. G. Stress-strain data for vulcanised rubber under various types of deformation.
+# Trans. Faraday Soc. 1944, 40, 59-70 (DOI 10.1039/TF9444000059). Вулканизат НК (8 % серы), 20 °C.
+# Числовые значения (кратность λ и условное напряжение P, МПа) взяты из открытого архива
+# Holthusen H., Flaschel M., Martonová D., Kuhl E. Benchmarking data-driven material models on the
+# classic Treloar dataset, 2026, Zenodo, DOI 10.5281/zenodo.21915635 (файл NNs/data/Rubber.py, «Rubber 20°C»).
+# mode: UT — одноосное растяжение, ET — равнодвухосное растяжение, PS — чистый сдвиг
+mode,lambda,P_MPa
+UT,1.00,0.000
+UT,1.13,0.136
+UT,1.41,0.334
+UT,1.89,0.519
+UT,2.45,0.680
+UT,3.06,0.866
+UT,3.62,1.060
+UT,4.06,1.240
+UT,4.82,1.600
+UT,5.41,1.950
+UT,5.79,2.300
+UT,6.23,2.680
+UT,6.96,3.780
+UT,7.25,4.490
+ET,1.00,0.000
+ET,1.08,0.160
+ET,1.15,0.260
+ET,1.21,0.331
+ET,1.32,0.439
+ET,1.43,0.514
+ET,1.70,0.657
+ET,1.95,0.773
+ET,2.50,0.968
+ET,3.04,1.260
+ET,3.44,1.470
+ET,4.03,1.970
+ET,4.26,2.230
+ET,4.45,2.450
+PS,1.00,0.000
+PS,1.05,0.063
+PS,1.13,0.158
+PS,1.20,0.238
+PS,1.33,0.330
+PS,1.45,0.417
+PS,1.86,0.594
+PS,2.40,0.767
+PS,2.99,0.945
+PS,3.50,1.130
+PS,3.98,1.300
+PS,4.39,1.480
+PS,4.72,1.640
+PS,4.99,1.820
