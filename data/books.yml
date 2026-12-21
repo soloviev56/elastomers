@@ -190,7 +190,7 @@ books:
   corpus: [vlm/kirichevski]
 
 - key: rti-calc
-  cite: "Методические материалы автора пособия по расчёту РТИ: оболочки, рукава, виброизоляторы (рукописи: Oboloch, RUKAVA, Vibroizol, Ot_mp01, Tor_ob)"
+  cite: "Соловьев М. Е. Методические материалы по расчёту РТИ: оболочки, рукава, виброизоляторы (рукописи: Oboloch, RUKAVA, Vibroizol, Ot_mp01, Tor_ob)"
   corpus: [text/oboloch.md, text/rukava.md, text/vibroizol.md, text/ot-mp01.md, text/tor-ob.md]
   # Методички автора пособия (подтвердил автор 21.12.2026); выходных данных нет.
 
