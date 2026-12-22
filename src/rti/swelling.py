@@ -63,3 +63,19 @@ def gum_fraction(vf, phi, c):
 def swelling_pressure(v, chi, V1, nu, T=298.15, f=4):
     """Давление набухания, Па: сколько нужно приложить, чтобы удержать долю v."""
     return R * T / (V1 * 1e-6) * (mixing_term(v, chi) - nu * V1 * 1e-6 * elastic_term(v, f))
+
+
+def diffusion_uptake(fo, n=200):
+    """Доля равновесного поглощения пластиной, открытой с двух сторон; fo = Dt/L²."""
+    k = 2 * np.arange(n) + 1
+    fo = np.asarray(fo, dtype=float)[..., None]
+    return 1 - 8 / np.pi**2 * (np.exp(-k**2 * np.pi**2 * fo) / k**2).sum(axis=-1)
+
+
+def water_by_salt(G, T, M=58.44, ions=2, rho=1.0e6):
+    """Граммы воды на грамм соли, когда осмос капли уравновешен резиной.
+
+    Предел раздувания полости в неогуковской среде 5G/2 = ions·c·R·T; G — Па.
+    """
+    c = 2.5 * G / (ions * R * T)              # моль/м³
+    return rho / (c * M)

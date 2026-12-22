@@ -47,3 +47,14 @@ def test_pressure_zero_at_equilibrium():
     v = sw.equilibrium_fraction(150, 106.3, 0.39)
     assert abs(sw.swelling_pressure(v, 0.39, 106.3, 150)) < 1
     assert sw.swelling_pressure(0.8, 0.39, 106.3, 150) > 1e7
+
+
+def test_diffusion_uptake():
+    assert sw.diffusion_uptake(1e-3) == pytest.approx(4 * np.sqrt(1e-3 / np.pi), rel=1e-3)
+    assert sw.diffusion_uptake(0.5) == pytest.approx(0.994, abs=1e-3)
+
+
+def test_water_by_salt_osmotic_balance():
+    G, T = 0.5e6, 373.15
+    c = 1e6 / (sw.water_by_salt(G, T) * 58.44)
+    assert 2 * c * sw.R * T == pytest.approx(2.5 * G)
