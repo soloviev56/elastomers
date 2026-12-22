@@ -106,3 +106,10 @@ def test_acid_number_stearic():
     # стеариновая кислота C18H36O2: 56,105·1000/284,48 = 197,2 мг KOH/г
     assert st.acid_number(st.formula_mass("C18H36O2")) == pytest.approx(197.2, abs=0.1)
     assert st.acid_number(146.14, 2) == pytest.approx(767.8, abs=0.2)  # адипиновая кислота
+
+
+def test_formula_mass_flame_retardants():
+    # справочные молярные массы: Sb2O3 291,5; гиббсит AlO3H3 78,0; B2O3 69,6
+    assert st.formula_mass("Sb2O3") == pytest.approx(291.52, abs=0.01)
+    assert st.formula_mass("AlO3H3") == pytest.approx(78.00, abs=0.01)
+    assert st.formula_mass("B2O3") == pytest.approx(69.62, abs=0.01)
