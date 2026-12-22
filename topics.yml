@@ -85,7 +85,7 @@ sections:
     status: У
     requires: [physical-states]
     about: Стеклование как релаксационный переход; свободный объём и уравнение WLF; теория Гиббса–Ди Марцио; зависимость Tg от строения (аддитивные схемы Аскадского), от ММ (Фокс–Флори), от пластификатора и сшивания; уравнения Фокса и Гордона–Тейлора для смесей и сополимеров.
-    books: [bartenev, askadsky, tager, kuleznev]
+    books: [bartenev, askadsky, tager, kuleznev, ferry]
   - id: crystallization
     title: Кристаллизация эластомеров
     level: 2
@@ -532,14 +532,14 @@ sections:
     status: У
     requires: [sulfur-vulcanization]
     about: "Классы: тиазолы, сульфенамиды, тиурамы, дитиокарбаматы, гуанидины; скорость, индукционный период, безопасность переработки; синергизм первичных и вторичных ускорителей; нитрозамины и их замена."
-    books: [dik, spr, rubber-chemicals, bsr1]
+    books: [dik, spr, rubber-chemicals, bsr1, kuzminsky, mark, pichugin, ososhnik]
   - id: activators
     title: Активаторы вулканизации
     level: 2
     status: Г
     requires: [sulfur-vulcanization]
     about: Оксид цинка и жирные кислоты; роль цинковых комплексов; активный и наноразмерный ZnO; снижение содержания цинка; альтернативные активаторы.
-    books: [dogadkin, dik, bsr1]
+    books: [dogadkin, dik, bsr1, kuzminsky, mark, pichugin, ososhnik]
   - id: peroxide-vulcanization
     title: Пероксидная вулканизация
     level: 2
@@ -670,7 +670,7 @@ sections:
     status: У
     requires: [aging-oxidation]
     about: Амины (PPD), фенолы, фосфиты, хинолины; механизмы (обрыв цепи, разложение гидропероксидов); синергизм; летучесть и миграция; окрашивающие и неокрашивающие; дозировки.
-    books: [dik, spr, bsr1, rubber-chemicals]
+    books: [dik, spr, bsr1, rubber-chemicals, kuzminsky, dogadkin]
   - id: stabilization-kinetics
     title: Кинетика ингибированного окисления
     level: 3
@@ -999,7 +999,7 @@ sections:
     status: У
     requires: [design-principles]
     about: Безмоментные оболочки; армированные рукава и равновесный угол навивки 54°44′; разрывное давление; изменение длины и диаметра рукава под давлением.
-    books: [rti-calc, lavendel]
+    books: [rti-calc, ososhnik]
   - id: self-heating
     title: Теплообразование в изделиях при циклическом нагружении
     level: 2
