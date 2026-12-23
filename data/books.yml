@@ -165,9 +165,8 @@ books:
   corpus: [text/fizicheskaya-khimia-adgezii-polimerov-by-vakula-v-l-pritykin.md]
 
 - key: rubber-brass
-  cite: "Rubber Adhesion to Metal Surfaces with Emphasis on Rubber–Brass Adhesion (обзор)"
+  cite: "Abou-Kandil A. I., Saleh B. K., Darwish N. A. Rubber adhesion to metal surfaces with emphasis on rubber/brass adhesion: a critical review // Rev. Adhesion Adhesives. — 2013. — Vol. 1, no. 4. — P. 365–396. — DOI 10.7569/RAA.2013.097313."
   corpus: [text/rubber-adhesion-to-metal-surfaces-with-emphasis-on-rubberbra.md]
-  verify: true
 
 # --- Механика, расчёт, прогнозирование -------------------------------------
 
