@@ -100,3 +100,39 @@ def test_drift_mass_units():
     f1, F1, Fbar = pm.composition_drift(0.7, 0.35, 0.05, [0.6])
     inst, cum = pm.composition_drift_mass(0.3, 0.35, 0.05, [0.6], 50.0, 50.0)
     assert abs(cum[0] - (1 - Fbar[0])) < 1e-4
+
+
+def test_living_averages_against_simulation():
+    # инициирование медленнее роста вдвое: прямой розыгрыш начала и длины цепей
+    rng = np.random.default_rng(5)
+    u, r = 6.0, 0.5
+    start = rng.exponential(1 / r, 400_000)
+    s = u - start[start < u]
+    x = 1 + rng.poisson(s)
+    xn, xw, used = pm.living_averages(u, r)
+    assert used == pytest.approx(len(s) / 400_000, abs=3e-3)
+    assert xn == pytest.approx(x.mean(), rel=5e-3)
+    assert xw == pytest.approx((x**2).mean() / x.mean(), rel=5e-3)
+
+
+def test_living_limits():
+    xn, xw, used = pm.living_averages(99.0)
+    assert xn == 100 and used == 1 and xw / xn == pytest.approx(1 + 99 / 100**2)
+    fast = pm.living_averages(99.0, 1e4)
+    assert np.allclose(fast, (xn, xw, 1), rtol=1e-3)
+    # очень медленное инициирование: цепи начинаются равномерно, X_w/X_n → 4/3
+    xn, xw, _ = pm.living_averages(1e4, 1e-8)
+    assert xw / xn == pytest.approx(4 / 3, rel=1e-3)
+    for r in (np.inf, 0.1):
+        u = pm.living_progress(500, r)
+        xn, _, used = pm.living_averages(u, r)
+        assert xn * used == pytest.approx(500)
+
+
+def test_unimer_orders():
+    for n in (2, 4):
+        c = pm.unimer(1e-3, 1e-12, n)
+        assert c + n * c**n / 1e-12 == pytest.approx(1e-3)
+        order = np.log(pm.unimer(2e-3, 1e-14, n) / pm.unimer(1e-3, 1e-14, n)) / np.log(2)
+        assert order == pytest.approx(1 / n, abs=0.01)
+        assert pm.unimer(1e-9, 1e3, n) == pytest.approx(1e-9, rel=1e-6)

@@ -1,4 +1,4 @@
-"""Кинетика радикальной полимеризации: стационарная концентрация радикалов,
+"""Кинетика радикальной и ионной полимеризации: стационарная концентрация радикалов,
 скорость, длина кинетической цепи, степень полимеризации с передачей цепи
 (уравнение Майо), расход регулятора, идеальная эмульсионная полимеризация
 (Смит–Эварт, n̄ = 1/2).
@@ -149,3 +149,54 @@ def composition_drift_mass(w2_charge, r1, r2, mass_conversions, M1, M2, x_max=0.
 
     Xm = X * (Fbar * M1 + (1 - Fbar) * M2) / (f10 * M1 + (1 - f10) * M2)
     return np.interp(Xm_pts, Xm, w2(F1)), np.interp(Xm_pts, Xm, w2(Fbar))
+
+
+# --- Ионная полимеризация --------------------------------------------------------
+#
+# «Живая» полимеризация: обрыва и передачи нет. Удобная переменная —
+# u = k_p ∫[M]dt, среднее число звеньев, присоединённых цепью, которая
+# начала расти в момент t = 0; ratio = k_i/k_p.
+
+def living_averages(u, ratio=np.inf):
+    """X_n, X_w и доля сработавшего инициатора для живых цепей.
+
+    Цепь, начатая при u', к моменту u содержит 1 + Pois(u − u') звеньев, а
+    инициатор расходуется как exp(−ratio·u). При ratio = ∞ все цепи
+    начинаются сразу и X_w/X_n = 1 + u/(1 + u)² (распределение Пуассона)."""
+    u = np.asarray(u, dtype=float)
+    if np.isinf(ratio):
+        s1, s2, used = u, u**2, np.ones_like(u)
+    else:                                   # s = u − u', плотность ∝ exp(−r u') на (0, u)
+        r = float(ratio)
+        used = -np.expm1(-r * u)
+        i1 = u - used / r                   # ∫ r e^{−r u'} (u − u') du'
+        i2 = u**2 - 2 * i1 / r              # то же для (u − u')²
+        s1, s2 = i1 / used, i2 / used
+    return 1 + s1, (1 + 3 * s1 + s2) / (1 + s1), used
+
+
+def living_progress(xn_target, ratio=np.inf):
+    """Значение u, при котором на одну молекулу введённого инициатора
+    израсходовано xn_target молекул мономера."""
+    from scipy.optimize import brentq
+
+    def excess(u):
+        xn, _, used = living_averages(u, ratio)
+        return float(xn * used) - xn_target
+
+    hi = float(xn_target) + 1.0
+    while excess(hi) < 0:
+        hi *= 2
+    return brentq(excess, 1e-9, hi)
+
+
+def unimer(total, K, n):
+    """Концентрация неассоциированных концов c при равновесии агрегатов из n
+    концов: (RLi)_n ⇌ n RLi, K = cⁿ/[(RLi)_n]; баланс c + n cⁿ/K = total."""
+    from scipy.optimize import brentq
+    return brentq(lambda c: c + n * c**n / K - total, 0.0, total, xtol=1e-30, rtol=1e-12)
+
+
+def ionic_xn(M, C_M, kt_over_kp=0.0):
+    """Катионная полимеризация: 1/X_n = C_M + (k_t/k_p)/[M]."""
+    return 1 / (C_M + kt_over_kp / np.asarray(M, dtype=float))
