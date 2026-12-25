@@ -182,7 +182,9 @@ for m_ in (5, 8, 12, 20):
 резин $R \approx \exp(-\pi\operatorname{tg}\delta)$ — см. статью
 [«Динамические свойства и гистерезис»](/physics/viscoelasticity/dynamic-properties.qmd)
 [Г]{.status}. Резина с низким гистерезисом обычно имеет и высокую
-эластичность по отскоку (Дик, 2010, с. 79) [У]{.status}.
+эластичность по отскоку (Дик, 2010, с. 79) [У]{.status}. Как измеряют
+сам $\operatorname{tg}\delta$ и модули при колебаниях, рассказано в статье
+[«Динамические испытания»](/products/testing/dynamic-testing.qmd).
 
 ## Раздир
 
