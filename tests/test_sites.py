@@ -38,3 +38,16 @@ def test_neutral_dose_and_clusters():
     d = sites.cluster_spacing(0.813, 50, 990)
     assert d == pytest.approx(4.69e-9, rel=0.01)
     assert sites.cluster_spacing(0.813, 400, 990) == pytest.approx(2 * d)   # 8 групп → вдвое дальше
+
+
+def test_agent_crosslinks_against_random_draw():
+    # до стехиометрии — все молекулы, на ней максимум, при двойном избытке — половина
+    assert sites.agent_crosslinks(0.2, 0.05) == pytest.approx(0.05)
+    assert sites.agent_crosslinks(0.2, 0.1) == pytest.approx(0.1)
+    assert sites.agent_crosslinks(0.2, 0.2) == pytest.approx(0.05)
+    assert sites.agent_crosslinks(0.2, 0.0) == 0
+    # розыгрыш: 20 000 групп случайно выбирают концы 20 000 молекул
+    ends = np.random.default_rng(1).permutation(40_000)[:20_000] // 2
+    n = np.bincount(ends, minlength=20_000)
+    assert (n == 2).mean() * 0.2 == pytest.approx(0.05, rel=0.05)
+    assert (n == 1).mean() * 0.2 == pytest.approx(sites.dangling(0.2, 0.2), rel=0.05)
