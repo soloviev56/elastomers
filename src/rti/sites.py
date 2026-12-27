@@ -1,0 +1,54 @@
+"""Функциональные группы каучуков: сколько их, как они распределены и сколько нужно реагента.
+
+Массовые доли — от 0 до 1, молярные массы — г/моль, концентрация групп — моль на кг каучука.
+"""
+from __future__ import annotations
+
+import numpy as np
+from scipy.constants import R
+
+CL, S, CH2 = 35.45, 32.06, 14.027
+
+
+def density(w, M):
+    """Групп на кг каучука, моль/кг, по массовой доле характерного элемента (или мономера) w."""
+    return 1e3 * np.asarray(w, float) / M
+
+
+def spacing(w, M):
+    """Масса каучука на одну группу, г/моль."""
+    return M / np.asarray(w, float)
+
+
+def chlorinated_fraction(w):
+    """Доля атомов углерода полиэтилена, несущих хлор, по массовой доле хлора w."""
+    w = np.asarray(w, float)
+    return w * CH2 / (CL - w * (CL - 1.008))
+
+
+def long_runs(x, L):
+    """Доля незамещённых CH₂ в отрезках не короче L, если замещение случайно (вероятность x)."""
+    q = 1 - np.asarray(x, float)
+    return q ** (L - 1) * (L * (1 - q) + q)
+
+
+def monomer_shares(w, M):
+    """Мольные доли звеньев по массовым."""
+    n = np.asarray(w, float) / np.asarray(M, float)
+    return n / n.sum()
+
+
+def oxidant_dose(M_n, M_ox, groups=2.0, per_group=0.5):
+    """Стехиометрическая доза реагента, масс. ч. на 100 масс. ч. олигомера с groups концевых групп."""
+    return 100 * groups * per_group * M_ox / M_n
+
+
+def mc_from_branches(M_unit, x3):
+    """Масса цепи между узлами, г/моль, если цепь длинна, а долю x3 звеньев составляет
+    трёхфункциональный мономер: на узел приходится 3/2 цепи."""
+    return M_unit / x3 / 1.5
+
+
+def modulus(rho, Mc, T=298.15):
+    """Модуль сдвига аффинной сетки, Па (rho — кг/м³, Mc — г/моль)."""
+    return rho * R * T / (Mc * 1e-3)

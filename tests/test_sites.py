@@ -1,0 +1,31 @@
+import numpy as np
+import pytest
+
+from rti import sites
+
+
+def test_chlorine_share_roundtrip():
+    x = sites.chlorinated_fraction(0.3)
+    M = sites.CH2 + x * (sites.CL - 1.008)
+    assert x * sites.CL / M == pytest.approx(0.3)
+    assert sites.chlorinated_fraction(sites.CL / (sites.CH2 + sites.CL - 1.008)) == pytest.approx(1)
+
+
+def test_long_runs_against_random_chain():
+    rng = np.random.default_rng(1)
+    x, L, n = 0.15, 12, 400_000
+    cut = np.flatnonzero(np.r_[True, rng.random(n) < x, True])
+    runs = np.diff(cut) - 1
+    assert runs[runs >= L].sum() / runs.sum() == pytest.approx(sites.long_runs(x, L), abs=0.01)
+    assert sites.long_runs(0.2, 1) == pytest.approx(1)
+
+
+def test_groups_and_dose():
+    assert sites.density(0.0128, sites.S) * sites.spacing(0.0128, sites.S) == pytest.approx(1e3)
+    # два конца SH, один MnO2 на два SH
+    assert sites.oxidant_dose(2500, 86.94) == pytest.approx(3.478, abs=1e-3)
+    assert sites.monomer_shares([0.678, 0.322], [92.52, 44.05]).sum() == pytest.approx(1)
+
+
+def test_mc():
+    assert sites.modulus(1270, sites.mc_from_branches(166.3, 0.02)) / 1e6 == pytest.approx(0.568, abs=0.002)
