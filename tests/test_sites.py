@@ -29,3 +29,12 @@ def test_groups_and_dose():
 
 def test_mc():
     assert sites.modulus(1270, sites.mc_from_branches(166.3, 0.02)) / 1e6 == pytest.approx(0.568, abs=0.002)
+
+
+def test_neutral_dose_and_clusters():
+    # 7 % метакриловой кислоты — 0,813 моль/кг; половина моля ZnO на группу
+    assert sites.neutral_dose(0.07, 86.09, 81.38) == pytest.approx(3.309, abs=2e-3)
+    assert sites.neutral_dose(0.07, 86.09, 81.38, 1) == pytest.approx(6.617, abs=2e-3)
+    d = sites.cluster_spacing(0.813, 50, 990)
+    assert d == pytest.approx(4.69e-9, rel=0.01)
+    assert sites.cluster_spacing(0.813, 400, 990) == pytest.approx(2 * d)   # 8 групп → вдвое дальше

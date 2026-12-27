@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.constants import R
+from scipy.constants import N_A, R
 
 CL, S, CH2 = 35.45, 32.06, 14.027
 
@@ -52,3 +52,15 @@ def mc_from_branches(M_unit, x3):
 def modulus(rho, Mc, T=298.15):
     """Модуль сдвига аффинной сетки, Па (rho — кг/м³, Mc — г/моль)."""
     return rho * R * T / (Mc * 1e-3)
+
+
+def neutral_dose(w_acid, M_acid, M_ox, per_group=0.5):
+    """Доза оксида металла, масс. ч., на все кислотные группы каучука. per_group = 0,5 —
+    средняя соль (один двухвалентный ион на две группы), 1 — основная."""
+    return 100 * w_acid / M_acid * per_group * M_ox
+
+
+def cluster_spacing(c, pairs, rho):
+    """Среднее расстояние между центрами ионных кластеров, м: c — ионных групп, моль/кг,
+    pairs — групп в кластере, rho — плотность, кг/м³ (кубическая укладка)."""
+    return (np.asarray(pairs, float) / (c * rho * N_A)) ** (1 / 3)
