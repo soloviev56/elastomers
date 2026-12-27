@@ -372,21 +372,22 @@ def d_min(y, best, worst):
 def overall(x):
     return np.sqrt(d_target(y1_model(x), 2.0, 2.5, 3.0) * d_min(y2_model(x), 25.0, 60.0))
 
-rng = np.random.default_rng(0)
-best = min((optimize.minimize(lambda x: -overall(x), x0, bounds=[(-1, 1)] * 4,
-                              method="L-BFGS-B") for x0 in rng.uniform(-1, 1, (100, 4))),
-           key=lambda r: r.fun)
+# D имеет излом на поверхности Y1 = 2,5, и градиентный метод на нём застревает.
+# Поэтому ищем на самой поверхности: наименьшее время при Y1 = 2,5
+best = optimize.minimize(lambda x: np.log(y2_model(x)), [0.5, 0, 0, 0.5], bounds=[(-1, 1)] * 4,
+                         constraints={"type": "eq", "fun": lambda x: y1_model(x) - 2.5},
+                         method="SLSQP", options={"ftol": 1e-12})
 xo = best.x
 nat = {"сетка, 10¹⁹ г⁻¹": np.interp(xo[0], [-1, 0, 1], [3.8, 4.4, 4.9]), "HAF, м.ч.": 40 + 20 * xo[1],
        "масло, м.ч.": 10 + 5 * xo[2], "температура, °C": 149 + 5 * xo[3]}
-print(f"D = {-best.fun:.2f}; x = {np.round(xo, 2)}")
+print(f"D = {overall(xo):.2f}; x = {np.round(xo, 2)}")
 print("; ".join(f"{k} {v:.1f}" for k, v in nat.items()))
 print(f"Y1 = {y1_model(xo):.2f} МПа, Y2 = {y2_model(xo):.1f} мин")
 ```
 
 Оптимум — густая сетка и верхняя температура (оба сокращают время), а
-нужный модуль набирается сочетанием техуглерода и масла: около 36 м.ч.
-HAF и 6 м.ч. масла, время 34 мин. Но это не единственная хорошая
+нужный модуль набирается сочетанием техуглерода и масла: около 35 м.ч.
+HAF и 5 м.ч. масла (нижняя граница плана), время 34 мин. Но это не единственная хорошая
 рецептура: модуль 2,5 МПа дают многие пары «техуглерод — масло», и
 время на этой линии меняется мало, потому что масло на время почти не
 влияет, а техуглерод влияет слабо. Это видно на карте отклика:
@@ -521,10 +522,11 @@ assert all(abs(bh[(i,)] - full[(i,)]) < 0.045 for i in range(4))
 assert abs(bh[(0, 1)] - (full[(0, 1)] + full[(2, 3)])) < 1e-9
 assert (round(se_ccd[1], 3), round(se_ccd[3], 3), round(se_ccd[4], 3)) == (0.354, 0.5, 0.379)
 assert abs(v0 - v45) < 1e-9
-# оптимум лежит на изломе желательности (Y1 = 2,50), поэтому сравнение с допуском,
-# а не round(): на другой платформе оптимизатор может дать 2,4999
-assert abs(-best.fun - 0.867) < 0.004 and abs(y1_model(xo) - 2.50) < 0.005 and round(y2_model(xo)) == 34
-assert round(nat["HAF, м.ч."]) == 36 and round(nat["масло, м.ч."]) == 6
+# оптимум на поверхности Y1 = 2,5; перебор по сетке не должен дать большего D
+assert abs(overall(xo) - 0.869) < 0.002 and abs(y1_model(xo) - 2.50) < 1e-6 and abs(y2_model(xo) - 33.6) < 0.1
+assert abs(nat["HAF, м.ч."] - 35.1) < 0.1 and abs(nat["масло, м.ч."] - 5) < 0.01
+g_ = np.linspace(-1, 1, 15)
+assert max(overall(p) for p in itertools.product(g_, repeat=4)) <= overall(xo) + 1e-6
 assert xo[0] > 0.99 and xo[3] > 0.99
 # упражнения
 assert round(0.2 / np.sqrt(32), 3) == 0.035 and round(0.2 / np.sqrt(16), 3) == 0.050
