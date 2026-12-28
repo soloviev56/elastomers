@@ -1,0 +1,36 @@
+# 1,4-полиизопрен в диоксане (34.5 °C, θ-растворитель) и циклогексане (25 °C, хороший растворитель)
+# Fetters L. J. et al. J. Phys. Chem. Ref. Data 23, 619 (1994), табл. 3 и 4 (выборка: строки с Rg или [eta] при Rg)
+# M, 1e5 г/моль; eta — см3/г; Rg — нм; A2 — 1e-4 моль·см3/г2; src: D — Davidson et al., T — Tsunashima et al., F — прочие
+solvent,src,M,eta,Rg,A2
+dioxane,F,3.94,83.5,20.6,
+dioxane,F,5.13,,23.3,
+dioxane,F,5.37,96.4,24.6,
+dioxane,F,5.91,102,25.4,
+dioxane,F,14.1,,37.7,
+dioxane,F,15.6,166,42.5,
+dioxane,F,16.1,170,42.4,
+dioxane,F,22.25,197,50.1,
+dioxane,T,3.26,75.3,19.1,
+dioxane,T,5.68,99.3,25.3,
+dioxane,T,5.78,100,25.5,
+cyclohexane,D,1.64,,19.4,7.9
+cyclohexane,D,2.31,,24.3,7.0
+cyclohexane,D,2.97,,26.2,6.8
+cyclohexane,D,3.16,,28.0,6.5
+cyclohexane,D,3.50,,31.2,5.9
+cyclohexane,D,5.00,,37.0,5.5
+cyclohexane,D,5.81,335,41.0,6.5
+cyclohexane,D,9.42,,48.0,4.7
+cyclohexane,D,13.9,,65.0,4.6
+cyclohexane,D,16.0,,68.0,3.7
+cyclohexane,D,0.620,63.7,,10.2
+cyclohexane,D,1.56,129,,8.0
+cyclohexane,D,3.02,201,,6.6
+cyclohexane,D,9.20,466,,5.4
+cyclohexane,D,16.7,702,,4.8
+cyclohexane,D,34.2,1120,,4.1
+cyclohexane,T,3.26,212,31.6,8.04
+cyclohexane,T,5.68,333,43.3,7.03
+cyclohexane,T,5.78,340,43.5,6.77
+cyclohexane,T,24.4,918,105,4.74
+cyclohexane,T,72.4,2174,210,4.37
