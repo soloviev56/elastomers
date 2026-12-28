@@ -183,7 +183,7 @@ $b_2 + b_{12}$:
 ```{python}
 b = res["Y1, МПа"][0]
 d_lo, d_hi = b[(1,)] - b[(0, 1)], b[(1,)] + b[(0, 1)]
-print(f"+20 м.ч. HAF: {d_lo:.2f} МПа при редкой сетке, {d_hi:.2f} МПа при густой "
+print(f"+20 м.ч. HAF: {d_lo:.3f} МПа при редкой сетке, {d_hi:.3f} МПа при густой "
       f"(в {d_hi / d_lo:.1f} раза больше)")
 ```
 
@@ -515,7 +515,8 @@ pool_dik = [(0, 1), (0, 2), (1, 2), (0, 1, 2), (0, 1, 3), (1, 2, 3)]
 _, se_dik, tc_dik = screen(Y2, pool_dik)
 assert round(se_dik, 2) == 0.49 and abs(bY2[(1, 3)]) > tc_dik * se_dik
 assert round(seY2, 2) == 0.81 and abs(bY2[(1, 3)]) < tcY2 * seY2 and round(bY2[(1, 3)], 2) == -1.44
-assert round(d_lo, 2) == 0.90 and round(d_hi, 2) == 1.36 and round(d_hi / d_lo, 1) == 1.5
+# d_lo = 0,895 — ровно на границе округления, поэтому сравниваем с допуском
+assert abs(d_lo - 0.895) < 1e-6 and abs(d_hi - 1.36) < 0.006 and round(d_hi / d_lo, 1) == 1.5
 assert set(sig_l) == {"b1", "b2", "b4", "b14"} and round(K10, 2) == 2.07
 assert round(abs(bY2[(0, 3)] / bY2[(3,)]), 2) == 0.31 and round(abs(bl[(0, 3)] / bl[(3,)]), 2) == 0.14
 assert all(abs(bh[(i,)] - full[(i,)]) < 0.045 for i in range(4))
