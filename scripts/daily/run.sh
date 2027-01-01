@@ -11,6 +11,15 @@ mkdir -p "$LOG_DIR"
 export PATH="$HOME/.npm-global/bin:$HOME/miniconda3/bin:/usr/local/bin:/usr/bin:/bin"
 export LANG=C.UTF-8
 
+# Долгоживущий токен для автоматических запусков (создаётся `claude setup-token`;
+# файл вне репозитория, права 600). Без него используется обычный вход,
+# срок которого истекает.
+TOKEN_FILE="$HOME/.config/claude-daily/oauth_token"
+if [ -r "$TOKEN_FILE" ]; then
+    CLAUDE_CODE_OAUTH_TOKEN="$(cat "$TOKEN_FILE")"
+    export CLAUDE_CODE_OAUTH_TOKEN
+fi
+
 # Не запускаться второй раз, если предыдущая порция ещё не закончилась.
 exec 9>"$LOCK"
 if ! flock -n 9; then
@@ -53,4 +62,7 @@ usage="$(python3 -I "$REPO/scripts/daily/usage.py" "$EVENTS" "$LOG" "$AFTER" 2>&
 set -e
 
 echo "$(date -Is) завершено, код $status; $usage" >> "$LOG_DIR/daily.log"
+if grep -q "Failed to authenticate" "$EVENTS"; then
+    echo "$(date -Is) ОШИБКА ВХОДА: вход в Claude истёк — нужен \`claude auth login\` или токен (см. run.sh)" >> "$LOG_DIR/daily.log"
+fi
 exit $status
