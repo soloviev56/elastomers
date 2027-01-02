@@ -1,0 +1,450 @@
+---
+title: "Сетки с ограниченными флуктуациями, трубочные модели"
+topic: rubber-elasticity-advanced
+order: 6
+description: "Откуда берётся константа C₂ Муни–Ривлина: модель стеснённых узлов Флори–Эрмана и её верхняя граница; трубка Эдвардса, неаффинная трубка, скольжение цепи вдоль трубки, слип-линк, расширенная трубка Хейнриха–Калиске; проверка на серии вулканизатов БСК с известной густотой сетки и на трёх видах деформации по данным Трелоара; вклад зацеплений в модуль, набухание, выбор модели для расчёта"
+---
+
+Приведённое напряжение резины падает при растяжении, хотя гауссова сетка
+предсказывает постоянное. Уравнение Муни–Ривлина
+([«Гиперупругость: феноменологические модели»](/physics/elasticity/mooney-rivlin.qmd))
+описывает это падение второй константой $C_2$, но не объясняет её. У мягких
+резин $C_2$ даёт бо́льшую часть модуля, так что речь не о поправке.
+Объяснение ищут в том, чего нет в классической теории: цепи не проходят друг
+сквозь друга. В статье две линии этих теорий — стеснённые узлы и
+трубки — сравниваются с одними и теми же измерениями. Одноосное растяжение
+их почти не различает, а двухосное и серия резин разной густоты — различают.
+
+## Что нужно объяснить
+
+Сотта и др. (2022) вулканизовали маслонаполненный БСК разными дозами серы и
+ускорителя, нашли $1/M_c$ по набуханию и сняли кривые растяжения. Все кривые
+легли на уравнение Муни–Ривлина.
+
+```{python}
+#| label: fig-sbr
+#| fig-cap: "Константы Муни–Ривлина серии вулканизатов БСК (Сотта и др., 2022, табл. 2 и 3). Светлые точки — их сумма, модуль сдвига."
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import sympy as sp
+from scipy.optimize import brentq, least_squares
+from rti import entangled as en, hyperelastic as he
+
+sbr = pd.read_csv("../../data/network/sotta2022_sbr.csv", comment="#")
+x = 1e3 * sbr.inv_Mc                                      # моль/кг
+fig, ax = plt.subplots(figsize=(6.2, 3.8))
+ax.plot(x, sbr.a1, "C0o", label="$2C_1$")
+ax.plot(x, sbr.a2, "C3s", label="$2C_2$")
+ax.plot(x, sbr.a1 + sbr.a2, "o", color="0.6", mfc="none", label="$G = 2(C_1+C_2)$")
+ax.set_xlim(0, 1.5); ax.set_ylim(0, 1.0)
+ax.set_xlabel("1/M$_c$, моль/кг"); ax.set_ylabel("МПа"); ax.legend(ncol=3, loc="upper center")
+plt.show()
+sbr["ratio"] = sbr.a2 / sbr.a1
+print(sbr[["sample", "inv_Mc", "ratio"]].sort_values("inv_Mc").round(5).to_string(index=False))
+```
+
+- $C_1$ растёт вместе с числом поперечных связей и при редкой сетке стремится к
+  нулю.
+- $C_2$, наоборот, убывает: от 0,41 МПа у самой редкой сетки до 0,05 МПа у
+  самой густой.
+- Отношение $C_2/C_1$ меняется от 6 до 0,07. Модуль редкой сетки почти
+  целиком создан не химическими узлами [У]{.status}.
+
+## Стеснённые узлы
+
+В фантомной сетке узлы свободно колеблются, и модуль равен
+$G_\text{ph}=\xi RT$, где $\xi$ — циклический ранг в молях на единицу объёма
+([«Статистическая теория высокоэластичности сеток»](/physics/elasticity/network-elasticity.qmd)).
+В аффинной они закреплены, и модуль в $f/(f-2)$ раз больше. Флори (1977)
+предположил, что настоящая сетка находится посередине.
+
+::: {#def-kappa}
+**Параметр стеснения** $\kappa$ — отношение среднего квадрата колебаний узла
+фантомной сетки к среднему квадрату колебаний, которые разрешили бы
+одни соседи. При $\kappa=0$ сетка фантомная, при $\kappa\to\infty$ — аффинная.
+:::
+
+При растяжении область, отведённая узлу соседями, вытягивается вместе с
+образцом, и узел получает больше свободы. Свободная энергия (Флори и
+Эрман, 1982; Эрман и Марк, 2011, ур. 33)
+$$
+W=\frac{G_\text{ph}}{2}\sum_i\left\{\lambda_i^2-1+\frac{\mu}{\xi}\Big[B_i+D_i-\ln(1+B_i)-\ln(1+D_i)\Big]\right\},
+$$ {#eq-cj}
+$$
+B_i=\frac{\kappa^2(\lambda_i^2-1)}{(\lambda_i^2+\kappa)^2},\qquad D_i=\frac{\lambda_i^2B_i}{\kappa},\qquad \frac{\mu}{\xi}=\frac{2}{f-2}.
+$$
+Здесь $\mu$ — число узлов. Модуль при малых деформациях
+$$
+G=G_\text{ph}\left[1+\frac{\mu}{\xi}\,\frac{\kappa^2(\kappa^2+1)}{(1+\kappa)^4}\right]
+$$ {#eq-cj-g}
+выводится разложением (@eq-cj) около $\lambda=1$:
+
+```{python}
+L, k, r = sp.symbols("lambda kappa r", positive=True)
+def term(l2):
+    B = k**2 * (l2 - 1) / (l2 + k)**2
+    D = l2 * B / k
+    return (l2 - 1 + r * (B + D - sp.log(1 + B) - sp.log(1 + D))) / 2
+W = term(L**2) + 2 * term(1 / L)                          # одноосная деформация, G_ph = 1
+G0 = sp.simplify(sp.diff(W, L, 2).subs(L, 1) / 3)         # W'' = E = 3G
+print("совпадает с формулой:", sp.simplify(G0 - 1 - r * k**2 * (k**2 + 1) / (1 + k)**4) == 0)
+```
+
+```{python}
+#| label: fig-cj
+#| fig-cap: "Приведённое напряжение сетки со стеснёнными узлами при f = 4. Слева от единицы — растяжение, справа — сжатие. Пунктир — аффинный и фантомный пределы."
+inv = np.linspace(0.12, 2.2, 150)
+inv = inv[np.abs(inv - 1) > 0.02]
+fig, ax = plt.subplots(figsize=(6.2, 3.8))
+for kap in (2, 5, 10, 30):
+    ax.plot(inv, en.reduced(en.constrained_junctions(1, kap), 1 / inv), label=f"κ = {kap}")
+ax.axhline(1, color="k", ls=":"); ax.axhline(2, color="k", ls=":")
+ax.set_xlabel("1/λ"); ax.set_ylabel("$[f^*]/G_\\mathrm{ph}$"); ax.set_ylim(0.9, 2.1); ax.legend(loc="lower right")
+plt.show()
+
+win = np.linspace(1.2, 3, 40)
+app = {kap: en.mooney_constants(win, en.reduced(en.constrained_junctions(1, kap), win)) for kap in np.geomspace(1, 300, 60)}
+best = max(app, key=lambda q: app[q][1] / app[q][0])
+limit = app[best][1] / app[best][0]
+print(f"наибольшее C2/C1 по окну λ = 1,2…3: {limit:.2f} при κ = {best:.0f}")
+print("образцы выше этой границы:", list(sbr[sbr.ratio > limit]["sample"]))
+```
+
+Кривые похожи на опыт: почти прямая при растяжении и плато при сжатии,
+чего уравнение Муни–Ривлина не даёт. Но у модели есть жёсткая граница. Модуль не
+может превысить аффинный, поэтому при $f=4$ кажущееся $C_2/C_1$ не больше 0,7.
+Пять образцов серии её нарушают, причём самый редкий — в девять раз. Зацепления
+делают больше, чем стеснение узлов: они сами работают как узлы [У]{.status}.
+Величину этого вклада оценивает уравнение Лэнгли
+$G=G_\text{ch}+T_eG_N^0$, где $T_e$ — доля захваченных зацеплений.
+
+## Трубка
+
+### Простейший вариант
+
+Эдвардс поместил цепь сетки в трубку из соседей. При деформации ось трубки
+вытягивается вместе с образцом, диаметр $a$ сохраняется, а цепь свободно
+перетекает вдоль неё (Дои, 1996, с. 59–62). Длина оси меняется в
+$\langle|\mathbf E\mathbf u|\rangle$ раз — это среднее по всем
+направлениям $\mathbf u$ удлинение звена трубки, — и
+$$
+W=\tfrac32\,\nu Z\,RT\left(\langle|\mathbf E\mathbf u|\rangle^2-1\right).
+$$ {#eq-edwards}
+Здесь $Z$ — число звеньев трубки на цепь. Модуль пропорционален $\nu Z$, то есть
+**числу зацеплений, а не цепей**: редкая сетка из длинных цепей жёстче, чем
+следует из числа узлов. Это и нужно для первых образцов серии.
+
+### Трубка, которая меняет диаметр
+
+Постоянный диаметр — слабое место. Рубинштейн и Панюков (1997) заметили, что
+сетка деформируется аффинно только на масштабах больше некоторого,
+$R^\text{af}_i\approx\lambda_ia_0$, где участок из $N_i$ звеньев ещё держится
+соседями. Колебания этого участка и есть диаметр трубки: $a_i\approx bN_i^{1/2}$.
+Число зацеплений при деформации сохраняется, откуда
+$a_i\approx R^\text{af}_i(N_e/N_i)^{1/2}$. Из двух условий
+$$
+N_i=\lambda_iN_e,\qquad a_i=a_0\lambda_i^{1/2}.
+$$ {#eq-na}
+При растяжении трубка расширяется, и зацепления действуют слабее. С
+учётом сжатия цепи в трубке энергия равна
+$$
+W=G_e\sum_i\left(\lambda_i+\frac1{\lambda_i}-2\right),\qquad
+[f^*]=\frac{G_e}{\lambda-\lambda^{1/2}+1}.
+$$ {#eq-na-w}
+
+```{python}
+U = L + 1 / L + 2 * (L**sp.Rational(-1, 2) + L**sp.Rational(1, 2))
+s = sp.symbols("s", positive=True)                        # s = √λ
+f_red = (sp.diff(U, L) / (L - L**-2)).subs(L, s**2)
+print("[f*]/G_e =", sp.simplify(f_red), "; проверка:", sp.simplify(f_red - 1 / (s**2 - s + 1)) == 0)
+```
+
+В **модели слип-трубки** (Рубинштейн и Панюков, 2002) цепь вдобавок
+перетекает из слабо натянутых участков трубки в сильно натянутые. Полное
+напряжение равно сумме вкладов химической сетки и зацеплений, и для одноосной
+деформации авторы дают приближение
+$$
+[f^*]=G_c+\frac{G_e}{0{,}74\lambda+0{,}61\lambda^{-1/2}-0{,}35}.
+$$ {#eq-slip-tube}
+Наш расчёт минимизацией энергии по распределению длины цепи совпадает с
+этой формулой в пределах 2 %.
+
+### Слип-линк и расширенная трубка
+
+- **Слип-линк** (Болл и др., 1981) заменяет трубку колечками, которые
+  скользят по двум цепям сразу. Свободу скольжения задаёт $\eta=0{,}2343$
+  (Эрман и Марк, ур. 41). При $\eta=0$ колечко становится обычным узлом.
+- **Расширенная трубка** (Калиске и Хейнрих, 1999) — вклад зацеплений
+  $\frac{2G_e}{\beta^2}\sum(\lambda_i^{-\beta}-1)$ плюс сетка с конечной
+  растяжимостью цепей. Показатель $0<\beta\le1$ отражает неполноту
+  перестройки трубки. Модель выведена для расчётов методом конечных элементов.
+
+```{python}
+#| label: fig-tubes
+#| fig-cap: "Вклад зацеплений в приведённое напряжение при одноосной деформации. Все модели приведены к одному модулю. Прямая — член C₂ уравнения Муни–Ривлина."
+def edwards(l1, l2, l3):
+    """⟨|E·u|⟩² − 1: среднее по сфере квадратурой Гаусса (деформация осесимметрична)."""
+    c, w = np.polynomial.legendre.leggauss(60)
+    l1, l3 = np.asarray(l1)[..., None], np.asarray(l3)[..., None]
+    mean = 0.5 * np.sum(w * np.sqrt(l1**2 * c**2 + l3**2 * (1 - c**2)), axis=-1)
+    return 1.5 * (mean**2 - 1)
+edw0 = en.reduced(edwards, 1.001)
+
+curves = {"трубка Эдвардса": en.reduced(edwards, 1 / inv) / edw0,
+          "неаффинная трубка": en.reduced(en.nonaffine_tube(1), 1 / inv),
+          "слип-трубка": en.slip_tube_reduced(1 / inv),
+          "слип-линк": en.reduced(en.slip_links(1), 1 / inv)}
+fig, ax = plt.subplots(figsize=(6.2, 4))
+for name, y in curves.items():
+    ax.plot(inv, y, label=name)
+ax.plot(inv, inv, "k:", label="Муни–Ривлин, ~1/λ")
+ax.set_xlabel("1/λ"); ax.set_ylabel("$[f^*]/G_e$"); ax.set_ylim(0, 1.6); ax.set_xlim(0, 2.2); ax.legend(fontsize=8)
+plt.show()
+print(f"модуль трубки Эдвардса: {edw0:.3f}·νZRT")
+```
+
+Трубка постоянного диаметра даёт модуль, но почти не даёт падения: её кривая близка к горизонтали. Значит, $C_2$ возникает именно потому, что при растяжении стеснение слабеет. Три остальные модели при растяжении идут близко к прямой $1/\lambda$. Отсюда успех уравнения Муни–Ривлина: оно случайно похоже на вклад зацеплений в одном виде опыта. При сжатии сходство кончается.
+
+## Проверка на серии резин
+
+Разложим приведённое напряжение каждого образца на $G_c$ и $G_e$ по
+модели слип-трубки. Кривые восстановлены по опубликованным константам в
+интервале $\lambda=1{,}2$–3.
+
+```{python}
+#| label: fig-split
+#| fig-cap: "Модули химической сетки и зацеплений вулканизатов БСК по модели слип-трубки."
+shape = en.slip_tube_reduced(win)
+rows, misfit = [], []
+for a1, a2 in zip(sbr.a1, sbr.a2):
+    y = a1 + a2 / win
+    A = np.c_[np.ones_like(win), shape]
+    c = np.linalg.lstsq(A, y, rcond=None)[0]
+    rows.append(c); misfit.append(np.abs(A @ c / y - 1).max())
+sbr["Gc"], sbr["Ge"] = np.array(rows).T
+fig, ax = plt.subplots(figsize=(6.2, 3.6))
+ax.plot(x, sbr.Gc, "C0o", label="$G_c$, химическая сетка")
+ax.plot(x, sbr.Ge, "C3s", label="$G_e$, зацепления")
+ax.set_xlim(0, 1.5); ax.set_ylim(0, 0.85); ax.set_xlabel("1/M$_c$, моль/кг"); ax.set_ylabel("МПа"); ax.legend(loc="upper center", ncol=2)
+plt.show()
+Me, rubber = 3000.0, 100 / 137.5                          # г/моль; массовая доля каучука
+GN = 930e3 * 8.314 * 298 / Me * rubber**2 / 1e6
+print(f"расхождение с прямыми Муни не больше {100 * max(misfit):.0f} %")
+print(f"G_e: {sbr.Ge.min():.2f}…{sbr.Ge.max():.2f} МПа; модуль плато БСК с маслом {GN:.2f} МПа")
+```
+
+У редких сеток $G_e$ близок к модулю плато несшитого каучука с тем же
+содержанием масла (оценка по $M_e=3000$ г/моль из Ферри, другой марки БСК) —
+похоже, захвачены почти все зацепления. Но в простой сумме $G_c+G_e$ вклад
+зацеплений должен быть одинаков у всех образцов, а он падает почти до нуля.
+
+Причина в том, что $G=G_c+G_e$ верно лишь для цепей со многими зацеплениями.
+Если между узлами меньше одного зацепления, стеснять нечего. Переход описывает
+энергия (Панюков, 2020, ур. 60)
+$$
+\frac{W}{\nu RT}=\sum_i\left[\frac{\lambda_i^2-1}{2}\,\frac{k_i}{\tanh k_i}+\ln\frac{\sinh k_i}{k_i}\right]+\text{const},
+\qquad k_i=\frac{n}{\lambda_i},
+$$ {#eq-cross}
+где $n=N/N_e$ — число зацеплений на отрезок сетки. При $k\to0$ это
+классическая сетка, при $k\to\infty$ — (@eq-na-w).
+
+```{python}
+def apparent(n):
+    c1, c2 = en.mooney_constants(win, en.reduced(en.crossover(1, n), win))
+    return c2 / c1
+Me_oil = Me / rubber
+for name in ("S1", "S2", "S4", "S8"):
+    row = sbr[sbr["sample"] == name].iloc[0]
+    need = brentq(lambda n: apparent(n) - row.ratio, 0.3, 12)
+    print(f"{name}: M_c/M_e = {1 / row.inv_Mc / Me_oil:.2f}; опытное C2/C1 = {row.ratio:.2f} требует n = {need:.1f}")
+```
+
+Качественно модель права: чем короче отрезки, тем меньше $C_2$. Количественно
+нужное $n$ в 3–11 раз больше, чем $M_c/M_e$, и растёт с $M_c$ медленнее. Часть
+расхождения может дать $M_c$ по набуханию, зависящая от принятого $\chi$, часть —
+$M_e$ другой марки, часть — сама модель. Численного предсказания $C_2$
+из строения сетки пока нет [Г]{.status}.
+
+## Проверка на трёх видах деформации
+
+Подберём две константы каждой модели по **одноосному** растяжению Трелоара до
+$\lambda=3{,}1$ и предскажем двухосное растяжение и чистый сдвиг.
+
+```{python}
+#| label: fig-modes
+#| fig-cap: "Данные Трелоара (1944) и модели, настроенные только по левому графику. Напряжение отнесено к неогуковской зависимости соответствующего вида деформации."
+data = pd.read_csv("../../data/hyperelastic/treloar1944.csv", comment="#")
+data = data[(data["lambda"] > 1.05) & (data["lambda"] < 3.1)]
+def plus(tube):
+    return lambda p: (lambda *l: en.phantom(p[0])(*l) + tube(p[1])(*l))
+mooney = lambda G: (lambda *l: 0.5 * G * (sum(q**-2.0 for q in l) - 3))
+MODELS = {"Муни–Ривлин": plus(mooney), "неаффинная трубка": plus(en.nonaffine_tube),
+          "расширенная, β = 0,2": plus(lambda g: en.extended_tube(g, 0.2)), "слип-линк": plus(en.slip_links),
+          "стеснённые узлы": lambda p: en.constrained_junctions(p[0], 10 * abs(p[1]))}
+err = {}
+power = {"UT": 2, "ET": 5, "PS": 3}
+fig, axs = plt.subplots(1, 3, figsize=(9.4, 3.6), sharey=True)
+for m, mode in enumerate(he.MODES):
+    d = data[data["mode"] == mode]
+    axs[m].plot(d["lambda"], d.P_MPa / (d["lambda"] - d["lambda"]**-power[mode]), "ko", ms=4)
+    axs[m].set_title({"UT": "одноосное", "ET": "двухосное", "PS": "чистый сдвиг"}[mode]); axs[m].set_xlabel("λ")
+ut = data[data["mode"] == "UT"]
+for i, (name, model) in enumerate(MODELS.items()):
+    p = least_squares(lambda q: en.nominal_stress(model(q), ut["lambda"].values, "UT") / ut.P_MPa.values - 1, [0.2, 0.2]).x
+    for m, mode in enumerate(he.MODES):
+        d = data[data["mode"] == mode]
+        err[name, mode] = 100 * np.sqrt(np.mean((en.nominal_stress(model(p), d["lambda"].values, mode) / d.P_MPa.values - 1)**2))
+        g = np.linspace(1.08, 3.05, 60)
+        axs[m].plot(g, en.reduced(model(p), g, mode), color=f"C{i}", label=name)
+    print(f"{name:22s} G_c и второй параметр: {p[0]:.2f} {p[1]:.2f};  ошибка, %: " + ", ".join(f"{mo} {err[name, mo]:.0f}" for mo in he.MODES))
+axs[0].set_ylim(0.2, 0.8); axs[0].set_ylabel("σ/σ(неогук., G = 1), МПа"); axs[2].legend(fontsize=7, loc="upper right")
+plt.tight_layout(); plt.show()
+```
+
+Одноосные данные все модели описывают с ошибкой 2–3 %. По ним выбрать
+механизм **нельзя**. В двухосном растяжении уравнение Муни–Ривлина ошибается в разы:
+его второй член там растёт как $\lambda^2$, тогда как зацепления при
+растяжении слабеют. Модели ограниченных флуктуаций с теми же двумя
+константами дают 7–13 %. Значит, $C_2$, найденная по одноосному опыту, —
+не свойство материала, а след вклада зацеплений в одном виде деформации
+[У]{.status}. Какая из молекулярных моделей лучше, по одному материалу решить нельзя.
+
+## Набухание
+
+Растворитель раздвигает цепи, $N_e$ растёт, и $C_2$ падает. Гамбрелл,
+Маллинз и Ривлин (1953) нашли, что она убывает почти линейно с объёмной долей
+каучука $\varphi$ и исчезает около $\varphi\approx0{,}2$, тогда как $C_1$ почти
+не меняется (в изложении Панюкова, 2020) [У]{.status}. В (@eq-cross) это
+уменьшение $n$:
+
+```{python}
+for phi in (1, 0.8, 0.6, 0.4, 0.2):
+    print(f"φ = {phi:.1f}: n = {5 * phi:.0f}, C2/C1 = {apparent(5 * phi):.2g}")
+```
+
+Здесь принято $n\propto\varphi$ и $n=5$ в сухой сетке; набухание самой цепи не
+учтено [С]{.status}. Отсюда приём: чтобы найти вклад химических узлов, образец
+испытывают набухшим, когда $C_2$ уже мала
+([«Набухание сеток: уравнение Флори–Ренера»](/physics/solutions/swelling-networks.qmd)).
+
+## Что брать в расчёт
+
+- **Деформации до 50–100 %, один вид нагружения** — подойдёт любая модель,
+  настроенная на этот вид.
+- **Сложное напряжённое состояние, есть только одноосный опыт** —
+  не берите двухчленное уравнение Муни–Ривлина с подобранной $C_2$. Трубочная модель с
+  двумя константами переносит данные надёжнее [С]{.status}.
+- **Большие удлинения** — добавьте конечную растяжимость: она есть в
+  расширенной трубке; ни одна формула этой статьи её не содержит.
+- **Густота сетки по модулю** — одного модуля мало: у редкой сетки
+  он говорит о зацеплениях. Нужны $G_c$ по кривой, набухание или ЯМР.
+- **Наполненная резина** — теории сетки относятся к матрице. Сюда
+  добавляются эффекты Пейна и Маллинза
+  ([«Механика наполненных резин: усиление, эффекты Пейна и Маллинза»](/physics/elasticity/filled-rubber-mechanics.qmd)).
+
+Все модели описывают **равновесие**. Опыт с обычной скоростью захватывает и
+незавершённую релаксацию свободных концов, которая тоже увеличивает $C_2$
+([«Динамика цепей: модели Рауза и рептаций»](/physics/viscoelasticity/rouse-reptation.qmd)) [Г]{.status}.
+
+## Итоги
+
+- $C_2$ растёт с длиной отрезка сетки: у редких сеток она задаёт модуль,
+  у густых почти исчезает.
+- Стеснение узлов объясняет форму кривой, но не может дать модуль выше
+  аффинного. У редких сеток этого мало.
+- В трубочных моделях зацепления сами дают модуль порядка плато, а при
+  растяжении слабеют, потому что трубка расширяется.
+- По одноосному опыту модели неразличимы; двухосный отвергает уравнение
+  Муни–Ривлина с константами из одноосного.
+- Простая сумма $G_c+G_e$ неверна для густых сеток; количественной теории
+  перехода пока нет.
+
+## Упражнения
+
+1. Сетка с $f=4$ и $G_\text{ph}=0{,}30$ МПа имеет $\kappa=10$. Найдите
+   модуль. Какой была бы аффинная величина?
+2. При каком $\kappa$ модуль тетрафункциональной сетки в 1,5 раза выше
+   фантомного?
+3. Для образца S2 ($2C_1=0{,}254$, $2C_2=0{,}319$ МПа) найдите $G$ и
+   долю второго члена в напряжении при $\lambda=3$.
+4. Во сколько раз ослабевает вклад неаффинной трубки при $\lambda=4$? Во сколько раз
+   к этому моменту расширилась трубка вдоль растяжения?
+5. При двухосном растяжении $\lambda=2$ сравните вклады в напряжение члена
+   $C_2$ и неаффинной трубки, имеющих одинаковый модуль.
+
+::: {.callout-tip collapse="true"}
+## Ответы
+
+1. По (@eq-cj-g) $G=0{,}30(1+0{,}69)=0{,}51$ МПа; аффинная — 0,60 МПа.
+2. $\kappa^2(\kappa^2+1)/(1+\kappa)^4=0{,}5$, откуда $\kappa\approx5{,}0$.
+3. $G=0{,}573$ МПа; доля $0{,}106/0{,}360=30$ %.
+4. $4-2+1=3$: втрое. Диаметр вырос в $4^{1/2}=2$ раза.
+5. Вклады относятся к неогуковской кривой как $\lambda^2=4$ и 1,33:
+   уравнение Муни–Ривлина завышает вклад втрое.
+:::
+
+## Литература
+
+- Каучук и резина. Наука и технология / Под ред. Дж. Марка, Б. Эрмана,
+  Ф. Эйрича. — Долгопрудный: Интеллект, 2011. — 768 с. (Эрман и Марк,
+  гл. 4, с. 174–179.)
+- Doi M. Introduction to Polymer Physics. — Oxford: Clarendon Press, 1996. —
+  120 p. (С. 59–62.)
+- Ferry J. D. Viscoelastic Properties of Polymers. 3rd ed. — New York: Wiley,
+  1980. — 641 p. (С. 374.)
+- Ball R. C., Doi M., Edwards S. F., Warner M. Elasticity of entangled
+  networks // Polymer. — 1981. — Vol. 22, no. 8. — P. 1010–1018. — DOI
+  10.1016/0032-3861(81)90284-6.
+- Flory P. J. Theory of elasticity of polymer networks. The effect of local
+  constraints on junctions // J. Chem. Phys. — 1977. — Vol. 66, no. 12. —
+  P. 5720–5729. — DOI 10.1063/1.433846.
+- Flory P. J., Erman B. Theory of elasticity of polymer networks. 3 //
+  Macromolecules. — 1982. — Vol. 15, no. 3. — P. 800–806. — DOI
+  10.1021/ma00231a022.
+- Gumbrell S. M., Mullins L., Rivlin R. S. Departures of the elastic
+  behaviour of rubbers in simple extension from the kinetic theory // Trans.
+  Faraday Soc. — 1953. — Vol. 49. — P. 1495. — DOI 10.1039/tf9534901495.
+- Kaliske M., Heinrich G. An extended tube-model for rubber elasticity:
+  statistical-mechanical theory and finite element implementation // Rubber
+  Chem. Technol. — 1999. — Vol. 72, no. 4. — P. 602–632. — DOI
+  10.5254/1.3538822.
+- Panyukov S. Theory of flexible polymer networks: elasticity and
+  heterogeneities // Polymers. — 2020. — Vol. 12, no. 4. — Art. 767. — DOI
+  10.3390/polym12040767.
+- Rubinstein M., Panyukov S. Nonaffine deformation and elasticity of polymer
+  networks // Macromolecules. — 1997. — Vol. 30, no. 25. — P. 8036–8044. —
+  DOI 10.1021/ma970364k.
+- Rubinstein M., Panyukov S. Elasticity of polymer networks //
+  Macromolecules. — 2002. — Vol. 35, no. 17. — P. 6670–6686. — DOI
+  10.1021/ma0203849.
+- Sotta P., Albouy P.-A., Abou Taha M., Moreaux B., Fayolle C. Crosslinked
+  elastomers: structure–property relationships and stress-optical law //
+  Polymers. — 2022. — Vol. 14, no. 1. — Art. 9. — DOI 10.3390/polym14010009.
+- Treloar L. R. G. Stress-strain data for vulcanised rubber under various
+  types of deformation // Trans. Faraday Soc. — 1944. — Vol. 40. — P. 59–70. —
+  DOI 10.1039/TF9444000059. (Числа — из архива Holthusen и др., Zenodo, DOI
+  10.5281/zenodo.21915635.)
+
+```{python}
+#| echo: false
+#| output: false
+near = lambda a, b, t: abs(a - b) <= t
+o = sbr.sort_values("inv_Mc")
+assert near(o.a2.iloc[0], .41, .005) and near(o.a2.iloc[-1], .05, .005) and near(o.ratio.iloc[0], 6, .5) and near(o.ratio.iloc[-1], .07, .005)
+assert near(limit, .7, .03) and (sbr.ratio > limit).sum() == 5 and near(sbr.ratio.max() / limit, 9, .5)
+xx = np.linspace(.4, 3, 30)
+assert np.abs(en.slip_tube_reduced(xx) * (.74 * xx + .61 * xx**-.5 - .35) - 1).max() < .025
+assert near(GN, sbr.Ge.max(), .06) and sbr.Ge.min() < .06
+needs = [brentq(lambda n: apparent(n) - q, .3, 12) * m * Me_oil for q, m in zip(sbr.ratio, sbr.inv_Mc)]
+assert 3 < min(needs) and max(needs) < 11.5, needs
+for name in MODELS:
+    assert 1.5 < err[name, "UT"] < 3.5
+    if name != "Муни–Ривлин": assert 6.5 < err[name, "ET"] < 13.5, (name, err[name, "ET"])
+assert err["Муни–Ривлин", "ET"] > 100
+assert curves["трубка Эдвардса"].min() > .9
+assert near(.3 * en.constrained_modulus(1, 10), .51, .005) and near(en.constrained_modulus(1, 10), 1.69, .005)
+assert near(brentq(lambda q: en.constrained_modulus(1, q) - 1.5, 1, 50), 5.0, .05)
+assert near(.319 / 3 / (.254 + .319 / 3), .30, .005) and near(.254 + .319, .573, 1e-9)
+assert near(en.reduced(en.nonaffine_tube(1), 2.0, "ET"), 4 / 3, 1e-4) and near(en.reduced(en.nonaffine_tube(1), 4.0), 1 / 3, 1e-6)
+```
