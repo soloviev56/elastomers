@@ -176,7 +176,6 @@ books:
   corpus: [vlm/lukomskaya]
   # Распознано заново 28.12.2026 по скану Polymers/A_I_Lukomskaya_-_Osnovy_prognozirovania_mekhanich.djvu
   # (vlm/lukomskaya/pN.md = страница djvu N); старый текстовый слой испорчен и убран из corpus.
-  verify: true
 
 - key: ogibalov
   cite: "Огибалов П. М., Ломакин В. А., Кишкин Б. П. Механика полимеров. — М.: Изд-во МГУ, 1975. — 528 с."
